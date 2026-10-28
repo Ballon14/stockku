@@ -13,6 +13,8 @@ class PosTerminal extends Component
 {
     public string $search = '';
 
+    public ?int $selectedCategoryId = null;
+
     public array $cart = [];
 
     public $diskon = 0;
@@ -78,6 +80,28 @@ class PosTerminal extends Component
 
         $this->search = '';
         $this->addToCart($product->id);
+    }
+
+    public function addByBarcode(string $code): void
+    {
+        $code = trim($code);
+
+        if ($code === '') {
+            return;
+        }
+
+        $product = $this->findByCode($code);
+
+        if ($product) {
+            $this->addToCart($product->id);
+        } else {
+            session()->flash('pos-error', 'Produk dengan kode/SKU "'.$code.'" tidak ditemukan atau stok kosong.');
+        }
+    }
+
+    public function selectCategory(?int $categoryId = null): void
+    {
+        $this->selectedCategoryId = $categoryId;
     }
 
     private function findByCode(string $code): ?Product
@@ -317,9 +341,16 @@ class PosTerminal extends Component
 
     public function render()
     {
-        $query = Product::where('is_active', true)
+        $categories = \App\Models\Category::where('is_active', true)->orderBy('name')->get();
+
+        $query = Product::with('category')
+            ->where('is_active', true)
             ->whereHas('category', fn($q) => $q->where('is_active', true))
             ->where('stok', '>', 0);
+
+        if ($this->selectedCategoryId) {
+            $query->where('category_id', $this->selectedCategoryId);
+        }
 
         if (strlen($this->search) > 0) {
             $query->where(function ($q) {
@@ -331,10 +362,11 @@ class PosTerminal extends Component
             });
         }
 
-        $products = $query->limit(50)->get();
+        $products = $query->limit(60)->get();
 
         return view('livewire.pos-terminal', [
             'products' => $products,
+            'categories' => $categories,
         ]);
     }
 }
