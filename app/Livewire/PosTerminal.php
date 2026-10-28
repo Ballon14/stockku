@@ -82,23 +82,6 @@ class PosTerminal extends Component
         $this->addToCart($product->id);
     }
 
-    public function addByBarcode(string $code): void
-    {
-        $code = trim($code);
-
-        if ($code === '') {
-            return;
-        }
-
-        $product = $this->findByCode($code);
-
-        if ($product) {
-            $this->addToCart($product->id);
-        } else {
-            session()->flash('pos-error', 'Produk dengan kode/SKU "'.$code.'" tidak ditemukan atau stok kosong.');
-        }
-    }
-
     public function selectCategory(?int $categoryId = null): void
     {
         $this->selectedCategoryId = $categoryId;

@@ -47,26 +47,16 @@
         {{-- KOLOM KIRI: KATALOG PRODUK & SEARCH (7 COLUMNS) --}}
         <div class="lg:col-span-7 flex flex-col bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
             
-            {{-- Header: Dual Search & Scanner --}}
+            {{-- Header: Pencarian Produk & Filter Kategori --}}
             <div class="p-4 border-b border-slate-100 bg-slate-50/60 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {{-- Input 1: Pencarian Teks --}}
-                    <div class="relative">
-                        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        <input wire:model.live.debounce.300ms="search" wire:keydown.enter="addBySearchEnter" type="text" placeholder="Ketik nama produk / SKU..." class="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all bg-white placeholder-slate-400">
-                        @if($search)
-                        <button type="button" wire:click="$set('search', '')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                        </button>
-                        @endif
-                    </div>
-
-                    {{-- Input 2: Barcode Scanner Cepat (Alpine + wire:ignore untuk kecepatan scan) --}}
-                    <div wire:ignore x-data="{ code: '' }" class="relative">
-                        <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 10m-1 0a1 1 0 112 0 1 1 0 01-2 0zm12 0a1 1 0 112 0 1 1 0 01-2 0zm-12 6a1 1 0 112 0 1 1 0 01-2 0zm12 0a1 1 0 112 0 1 1 0 01-2 0z"/></svg>
-                        <input x-model="code" @keydown.enter.prevent="$wire.addByBarcode(code.trim()); code = ''" type="text" placeholder="Scan Barcode / SKU di sini..." class="w-full pl-10 pr-16 py-2.5 rounded-xl border border-indigo-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all bg-indigo-50/20 text-indigo-900 font-mono placeholder-indigo-300">
-                        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold tracking-wider px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">SCANNER</span>
-                    </div>
+                <div class="relative">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input wire:model.live.debounce.300ms="search" wire:keydown.enter="addBySearchEnter" type="text" placeholder="Ketik nama produk atau SKU..." class="w-full pl-10 pr-8 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all bg-white placeholder-slate-400">
+                    @if($search)
+                    <button type="button" wire:click="$set('search', '')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                    @endif
                 </div>
 
                 {{-- Filter Kategori Pills (Horizontal Scroll) --}}
@@ -184,7 +174,7 @@
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
                     </div>
                     <p class="text-sm font-semibold text-slate-700">Keranjang Masih Kosong</p>
-                    <p class="text-xs text-slate-400 mt-0.5">Pilih produk di katalog atau scan barcode untuk menambahkan.</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Pilih produk di katalog atau gunakan pencarian untuk menambahkan.</p>
                 </div>
                 @endforelse
             </div>

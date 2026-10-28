@@ -83,28 +83,6 @@ class PosTerminalTest extends TestCase
             ->assertSet('diskonPersen', 20);
     }
 
-    public function test_add_by_barcode_adds_to_cart(): void
-    {
-        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-barcode1@stockku.com', 'password' => 'password']);
-        $this->actingAs($user);
-        $product = $this->makeProduct(sku: 'BARCODE-7788');
-
-        Livewire::test(PosTerminal::class)
-            ->call('addByBarcode', 'BARCODE-7788')
-            ->assertCount('cart', 1)
-            ->assertSet('cart.p_'.$product->id.'.qty', 1);
-    }
-
-    public function test_add_by_barcode_unknown_flashes_error(): void
-    {
-        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-barcode2@stockku.com', 'password' => 'password']);
-        $this->actingAs($user);
-
-        Livewire::test(PosTerminal::class)
-            ->call('addByBarcode', 'UNKNOWN-CODE-999')
-            ->assertCount('cart', 0)
-            ->assertSee('tidak ditemukan');
-    }
 
     public function test_select_category_updates_filter(): void
     {
