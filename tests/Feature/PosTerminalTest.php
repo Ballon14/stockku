@@ -95,4 +95,18 @@ class PosTerminalTest extends TestCase
             ->call('selectCategory', null)
             ->assertSet('selectedCategoryId', null);
     }
+
+    public function test_qris_payment_method_sets_exact_amount(): void
+    {
+        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-qris@stockku.com', 'password' => 'password']);
+        $this->actingAs($user);
+        $product = $this->makeProduct(); // harga_jual: 5000
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id)
+            ->call('setPaymentMethod', 'qris')
+            ->assertSet('paymentMethod', 'qris')
+            ->assertSet('bayar', 5000)
+            ->assertDontSee('Uang Pas');
+    }
 }

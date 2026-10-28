@@ -177,7 +177,7 @@ class PosTerminal extends Component
 
         $this->paymentMethod = $method;
 
-        if ($method === 'qris' && (float) $this->bayar < $this->grandTotal) {
+        if ($method === 'qris') {
             $this->bayar = $this->grandTotal;
         }
 
@@ -217,6 +217,10 @@ class PosTerminal extends Component
 
     private function saveCartToSession(): void
     {
+        if ($this->paymentMethod === 'qris') {
+            $this->bayar = $this->grandTotal;
+        }
+
         if (! auth()->check()) {
             return;
         }
