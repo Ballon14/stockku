@@ -32,7 +32,8 @@ StockKu is a modern, responsive Web-based Point of Sale (POS) and Inventory Mana
 ## 🚪 Attendance Gate (MUST follow)
 - Logic lives in `app/Support/AttendanceGate.php` (`isAttended()`, `isReadOnly()`), enforced by middleware `EnsureAttended` (alias `ensure-attended`).
 - **Admin (owner) is fully exempt** — never gate admin accounts.
-- Everyone else: GET/HEAD is allowed in **read-only mode** (`view()->share('attendanceReadOnly', true)`), but any write method (POST/PUT/PATCH/DELETE) redirects to the clock page with a warning flash.
+- **Attendance & Leave requests (`attendance.*`, `leave-requests.*`, `logout`) are exempt** — employees who are absent, sick, or on leave can access and submit leave requests (`leave-requests.*`) without clocking in first.
+- Everyone else: GET/HEAD is allowed in **read-only mode** (`view()->share('attendanceReadOnly', true)`), but any write method (POST/PUT/PATCH/DELETE) on operational pages redirects to the clock page with a warning flash.
 - Livewire updates bypass HTTP middleware — guard write actions manually, e.g. `processPayment()` checks `AttendanceGate::isAttended()` and flashes `pos-error`.
 - A persistent amber "Mode Baca" banner is rendered in `layouts/app.blade.php` when `attendanceReadOnly` is set.
 

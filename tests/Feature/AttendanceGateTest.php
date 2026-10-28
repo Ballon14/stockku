@@ -118,16 +118,47 @@ class AttendanceGateTest extends TestCase
         $user = $this->createEmployeeUser();
 
         $this->actingAs($user)
-            ->post(route('leave-requests.store'), [
-                'jenis' => 'izin',
-                'tanggal_mulai' => now()->toDateString(),
-                'tanggal_selesai' => now()->toDateString(),
-                'keterangan' => 'Harus diblokir',
+            ->patch(route('profile.update'), [
+                'name' => 'Nama Baru',
+                'email' => $user->email,
             ])
             ->assertRedirect(route('attendance.clock'))
             ->assertSessionHas('warning');
 
-        $this->assertDatabaseMissing('leave_requests', ['keterangan' => 'Harus diblokir']);
+        $this->assertNotEquals('Nama Baru', $user->fresh()->name);
+    }
+
+    public function test_employee_without_attendance_can_submit_leave_request(): void
+    {
+        $user = $this->createEmployeeUser();
+
+        $this->actingAs($user)
+            ->post(route('leave-requests.store'), [
+                'jenis' => 'cuti',
+                'tanggal_mulai' => now()->toDateString(),
+                'tanggal_selesai' => now()->toDateString(),
+                'keterangan' => 'Pengajuan cuti tanpa clock-in',
+            ])
+            ->assertRedirect(route('leave-requests.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('leave_requests', [
+            'employee_id' => $user->employee->id,
+            'keterangan' => 'Pengajuan cuti tanpa clock-in',
+        ]);
+    }
+
+    public function test_leave_request_routes_are_always_accessible_without_clockin(): void
+    {
+        $user = $this->createEmployeeUser();
+
+        $this->actingAs($user)
+            ->get(route('leave-requests.index'))
+            ->assertOk();
+
+        $this->actingAs($user)
+            ->get(route('leave-requests.create'))
+            ->assertOk();
     }
 
     public function test_employee_on_approved_leave_is_not_gated(): void

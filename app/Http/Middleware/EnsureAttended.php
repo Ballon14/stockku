@@ -22,7 +22,11 @@ class EnsureAttended
         }
 
         $routeName = $request->route()?->getName();
-        if ($routeName && (str_starts_with($routeName, 'attendance.') || $routeName === 'logout')) {
+        if ($routeName && (
+            str_starts_with($routeName, 'attendance.') ||
+            str_starts_with($routeName, 'leave-requests.') ||
+            $routeName === 'logout'
+        )) {
             return $next($request);
         }
 
