@@ -223,19 +223,6 @@
                     </button>
                 </div>
 
-                {{-- Tampilan QRIS jika dipilih --}}
-                @if($this->paymentMethod === 'qris')
-                <div class="p-3 bg-indigo-50/70 border border-indigo-200 rounded-xl text-center text-xs">
-                    <p class="font-semibold text-indigo-900 mb-1">Pindai Kode QRIS</p>
-                    @if($this->qrisCode)
-                    <p class="font-mono text-[11px] font-bold text-slate-800 break-all select-all bg-white p-2 rounded-lg border border-indigo-100">{{ $this->qrisCode }}</p>
-                    <p class="text-[10px] text-slate-500 mt-1">{{ config('stockku.qris_holder') }}</p>
-                    @else
-                    <p class="text-amber-700 text-[11px]">Kode QRIS belum diatur pada .env</p>
-                    @endif
-                </div>
-                @endif
-
                 {{-- Input Uang Diterima & Kembalian --}}
                 <div class="space-y-1.5 pt-1">
                     <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
