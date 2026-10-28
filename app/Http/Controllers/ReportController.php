@@ -112,6 +112,23 @@ class ReportController extends Controller
         return view('reports.attendance', compact('data', 'startDate', 'endDate', 'employeeId', 'employees'));
     }
 
+    public function attendanceDetail(Request $request, Employee $employee)
+    {
+        $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->input('end_date', now()->toDateString());
+
+        $detail = $this->reportService->getEmployeeAttendanceDetail($employee, $startDate, $endDate);
+
+        if ($request->input('export') === 'pdf') {
+            $pdf = Pdf::loadView('reports.attendance-detail-pdf', compact('detail', 'employee', 'startDate', 'endDate'));
+            $filename = 'detail-absensi_' . \Illuminate\Support\Str::slug($employee->nama) . '_' . $startDate . '_sd_' . $endDate . '.pdf';
+
+            return $pdf->download($filename);
+        }
+
+        return view('reports.attendance-detail', compact('detail', 'employee', 'startDate', 'endDate'));
+    }
+
     public function priceChange(Request $request)
     {
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());

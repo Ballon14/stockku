@@ -114,6 +114,7 @@ Route::middleware(['auth', 'ensure-attended'])->group(function () {
         Route::get('/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');
         Route::get('/stock', [ReportController::class, 'stock'])->name('reports.stock');
         Route::get('/attendance', [ReportController::class, 'attendance'])->name('reports.attendance');
+        Route::get('/attendance/{employee}', [ReportController::class, 'attendanceDetail'])->name('reports.attendance.detail');
         Route::get('/price-change', [ReportController::class, 'priceChange'])->name('reports.price-change');
         Route::post('/price-change/sync-master', [ReportController::class, 'syncMasterPrice'])->name('reports.sync-master-price');
     });

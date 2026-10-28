@@ -171,26 +171,94 @@ class ReportService
 
         $employees = $paginate ? $query->paginate(15) : $query->get();
 
-        $attendances = Attendance::whereBetween('tanggal', [$startDate, $endDate])
+        $attendances = Attendance::with('shift')
+            ->whereDate('tanggal', '>=', $startDate)
+            ->whereDate('tanggal', '<=', $endDate)
             ->whereIn('employee_id', $employees->pluck('id'))
             ->get();
 
+        $leaveRequests = \App\Models\LeaveRequest::where('status', 'approved')
+            ->whereIn('employee_id', $employees->pluck('id'))
+            ->whereDate('tanggal_mulai', '<=', $endDate)
+            ->whereDate('tanggal_selesai', '>=', $startDate)
+            ->get();
+
+        $today = Carbon::today();
+        $start = Carbon::parse($startDate)->startOfDay();
+        $end = Carbon::parse($endDate)->startOfDay();
+        $effectiveEnd = $end->copy()->min($today);
+
         $rows = [];
         foreach ($employees as $employee) {
-            $empAtt = $attendances->where('employee_id', $employee->id);
-            $totalDays = $empAtt->count();
-            $hadir = $empAtt->where('status', 'hadir')->count();
+            $empAtt = $attendances->where('employee_id', $employee->id)->keyBy(fn ($a) => Carbon::parse($a->tanggal)->toDateString());
+            $empLeaves = $leaveRequests->where('employee_id', $employee->id);
+
+            $empStart = $start->copy();
+            if ($employee->tanggal_masuk) {
+                $tglMasuk = Carbon::parse($employee->tanggal_masuk)->startOfDay();
+                if ($tglMasuk->gt($empStart)) {
+                    $empStart = $tglMasuk->copy();
+                }
+            }
+
+            $totalDays = 0;
+            $hadir = 0;
+            $sakit = 0;
+            $izin = 0;
+            $cuti = 0;
+            $alpha = 0;
+
+            if ($empStart->lte($effectiveEnd)) {
+                for ($cursor = $empStart->copy(); $cursor->lte($effectiveEnd); $cursor->addDay()) {
+                    $dateStr = $cursor->toDateString();
+                    $totalDays++;
+
+                    if ($empAtt->has($dateStr)) {
+                        $att = $empAtt->get($dateStr);
+                        if ($att->status === 'hadir') {
+                            $hadir++;
+                        } elseif ($att->status === 'sakit') {
+                            $sakit++;
+                        } elseif ($att->status === 'izin') {
+                            $izin++;
+                        } elseif ($att->status === 'cuti') {
+                            $cuti++;
+                        } elseif ($att->status === 'alpha') {
+                            $alpha++;
+                        }
+                    } else {
+                        $leave = $empLeaves->first(function ($l) use ($dateStr) {
+                            return $dateStr >= Carbon::parse($l->tanggal_mulai)->toDateString() && $dateStr <= Carbon::parse($l->tanggal_selesai)->toDateString();
+                        });
+
+                        if ($leave) {
+                            if ($leave->jenis === 'sakit') {
+                                $sakit++;
+                            } elseif ($leave->jenis === 'izin') {
+                                $izin++;
+                            } elseif ($leave->jenis === 'cuti') {
+                                $cuti++;
+                            } else {
+                                $alpha++;
+                            }
+                        } else {
+                            $alpha++;
+                        }
+                    }
+                }
+            }
 
             $rows[] = [
+                'employee_id' => $employee->id,
                 'employee_name' => $employee->nama,
                 'employee_jabatan' => $employee->jabatan,
                 'total_days' => $totalDays,
                 'hadir' => $hadir,
-                'sakit' => $empAtt->where('status', 'sakit')->count(),
-                'izin' => $empAtt->where('status', 'izin')->count(),
-                'cuti' => $empAtt->where('status', 'cuti')->count(),
-                'alpha' => $empAtt->where('status', 'alpha')->count(),
-                'attendance_percentage' => $totalDays > 0 ? round(($hadir / $totalDays) * 100) : 0,
+                'sakit' => $sakit,
+                'izin' => $izin,
+                'cuti' => $cuti,
+                'alpha' => $alpha,
+                'attendance_percentage' => $totalDays > 0 ? (int) round(($hadir / $totalDays) * 100) : 0,
             ];
         }
 
@@ -199,6 +267,148 @@ class ReportService
         return [
             'rows' => $rows,
             'employees' => $employees,
+        ];
+    }
+
+    public function getEmployeeAttendanceDetail(Employee $employee, string $startDate, string $endDate): array
+    {
+        $today = Carbon::today();
+        $start = Carbon::parse($startDate)->startOfDay();
+        $end = Carbon::parse($endDate)->startOfDay();
+
+        $attendances = Attendance::with('shift')
+            ->where('employee_id', $employee->id)
+            ->whereDate('tanggal', '>=', $startDate)
+            ->whereDate('tanggal', '<=', $endDate)
+            ->get()
+            ->keyBy(fn ($a) => Carbon::parse($a->tanggal)->toDateString());
+
+        $leaveRequests = \App\Models\LeaveRequest::where('employee_id', $employee->id)
+            ->where('status', 'approved')
+            ->whereDate('tanggal_mulai', '<=', $endDate)
+            ->whereDate('tanggal_selesai', '>=', $startDate)
+            ->get();
+
+        $dayNames = [
+            0 => 'Minggu',
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+        ];
+
+        $empStart = $start->copy();
+        if ($employee->tanggal_masuk) {
+            $tglMasuk = Carbon::parse($employee->tanggal_masuk)->startOfDay();
+            if ($tglMasuk->gt($empStart)) {
+                $empStart = $tglMasuk->copy();
+            }
+        }
+
+        $days = [];
+        $totalDays = 0;
+        $hadir = 0;
+        $sakit = 0;
+        $izin = 0;
+        $cuti = 0;
+        $alpha = 0;
+
+        for ($cursor = $start->copy(); $cursor->lte($end); $cursor->addDay()) {
+            $dateStr = $cursor->toDateString();
+            $isFuture = $cursor->gt($today);
+            $isBeforeJoin = $cursor->lt($empStart);
+
+            $status = 'alpha';
+            $clockIn = null;
+            $clockOut = null;
+            $shiftName = '-';
+            $keterangan = null;
+
+            if ($isFuture) {
+                $status = 'belum_berjalan';
+                $keterangan = 'Belum berlangsung';
+            } elseif ($isBeforeJoin) {
+                $status = 'belum_bergabung';
+                $keterangan = 'Belum terdaftar sebagai karyawan';
+            } elseif ($attendances->has($dateStr)) {
+                $att = $attendances->get($dateStr);
+                $status = $att->status;
+                $clockIn = $att->clock_in ? (is_string($att->clock_in) ? substr($att->clock_in, 11, 8) ?: $att->clock_in : Carbon::parse($att->clock_in)->format('H:i:s')) : null;
+                $clockOut = $att->clock_out ? (is_string($att->clock_out) ? substr($att->clock_out, 11, 8) ?: $att->clock_out : Carbon::parse($att->clock_out)->format('H:i:s')) : null;
+                $shiftName = $att->shift ? $att->shift->name : '-';
+                $keterangan = $att->keterangan;
+
+                $totalDays++;
+                if ($status === 'hadir') {
+                    $hadir++;
+                } elseif ($status === 'sakit') {
+                    $sakit++;
+                } elseif ($status === 'izin') {
+                    $izin++;
+                } elseif ($status === 'cuti') {
+                    $cuti++;
+                } elseif ($status === 'alpha') {
+                    $alpha++;
+                }
+            } else {
+                $leave = $leaveRequests->first(function ($l) use ($dateStr) {
+                    return $dateStr >= Carbon::parse($l->tanggal_mulai)->toDateString() && $dateStr <= Carbon::parse($l->tanggal_selesai)->toDateString();
+                });
+
+                if ($leave) {
+                    $status = $leave->jenis;
+                    $keterangan = $leave->keterangan ?: 'Izin/Cuti disetujui';
+                    $totalDays++;
+                    if ($status === 'sakit') {
+                        $sakit++;
+                    } elseif ($status === 'izin') {
+                        $izin++;
+                    } elseif ($status === 'cuti') {
+                        $cuti++;
+                    } else {
+                        $alpha++;
+                    }
+                } else {
+                    $status = 'alpha';
+                    $keterangan = 'Tidak hadir tanpa keterangan (Alpha)';
+                    $totalDays++;
+                    $alpha++;
+                }
+            }
+
+            $days[] = [
+                'date' => $dateStr,
+                'date_formatted' => $cursor->format('d/m/Y'),
+                'day_name' => $dayNames[$cursor->dayOfWeek],
+                'is_weekend' => $cursor->isWeekend(),
+                'is_future' => $isFuture,
+                'status' => $status,
+                'clock_in' => $clockIn,
+                'clock_out' => $clockOut,
+                'shift_name' => $shiftName,
+                'keterangan' => $keterangan,
+            ];
+        }
+
+        // Urutkan tanggal dari yang terbaru ke terlama
+        usort($days, fn ($a, $b) => strcmp($b['date'], $a['date']));
+
+        return [
+            'employee' => $employee,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'summary' => [
+                'total_days' => $totalDays,
+                'hadir' => $hadir,
+                'sakit' => $sakit,
+                'izin' => $izin,
+                'cuti' => $cuti,
+                'alpha' => $alpha,
+                'attendance_percentage' => $totalDays > 0 ? (int) round(($hadir / $totalDays) * 100) : 0,
+            ],
+            'days' => $days,
         ];
     }
 

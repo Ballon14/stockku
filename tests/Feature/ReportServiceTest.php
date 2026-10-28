@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Attendance;
 use App\Models\Category;
+use App\Models\Employee;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\ReportService;
@@ -11,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ReportServiceTest extends TestCase
@@ -187,5 +190,107 @@ class ReportServiceTest extends TestCase
 
         $this->assertInstanceOf(Collection::class, $data['items']);
         $this->assertCount(30, $data['items']);
+    }
+
+    public function test_attendance_report_calculates_calendar_days_and_alpha_dynamically(): void
+    {
+        Role::firstOrCreate(['name' => 'kasir']);
+        $user = User::create(['name' => 'Wahid Kasir', 'email' => 'wahid@stockku.com', 'password' => 'password']);
+        $user->assignRole('kasir');
+
+        $employee = Employee::create([
+            'user_id' => $user->id,
+            'nama' => 'Wahid Kasir',
+            'jabatan' => 'Kasir',
+            'tanggal_masuk' => '2026-10-01',
+            'is_active' => true,
+        ]);
+
+        $this->travelTo(Carbon::parse('2026-10-28 12:00:00'));
+
+        // Buat 4 hari hadir dalam rentang 1-28 Oktober
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'tanggal' => '2026-10-05',
+            'status' => 'hadir',
+            'clock_in' => '08:00:00',
+        ]);
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'tanggal' => '2026-10-06',
+            'status' => 'hadir',
+            'clock_in' => '08:00:00',
+        ]);
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'tanggal' => '2026-10-07',
+            'status' => 'hadir',
+            'clock_in' => '08:00:00',
+        ]);
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'tanggal' => '2026-10-08',
+            'status' => 'hadir',
+            'clock_in' => '08:00:00',
+        ]);
+
+        $report = app(ReportService::class)->getAttendanceReport('2026-10-01', '2026-10-28', $employee->id);
+
+        $this->assertCount(1, $report['rows']);
+        $row = $report['rows'][0];
+
+        $this->assertSame(28, $row['total_days']);
+        $this->assertSame(4, $row['hadir']);
+        $this->assertSame(24, $row['alpha']);
+        $this->assertSame(14, $row['attendance_percentage']);
+    }
+
+    public function test_attendance_detail_returns_day_by_day_breakdown_and_route_works(): void
+    {
+        Role::firstOrCreate(['name' => 'admin']);
+        Role::firstOrCreate(['name' => 'kasir']);
+
+        $admin = User::create(['name' => 'Admin Owner', 'email' => 'admin-owner@stockku.com', 'password' => 'password']);
+        $admin->assignRole('admin');
+
+        $user = User::create(['name' => 'Wahid Detail', 'email' => 'wahid-detail@stockku.com', 'password' => 'password']);
+        $user->assignRole('kasir');
+
+        $employee = Employee::create([
+            'user_id' => $user->id,
+            'nama' => 'Wahid Detail',
+            'jabatan' => 'Kasir',
+            'tanggal_masuk' => '2026-10-01',
+            'is_active' => true,
+        ]);
+
+        $this->travelTo(Carbon::parse('2026-10-28 12:00:00'));
+
+        Attendance::create([
+            'employee_id' => $employee->id,
+            'tanggal' => '2026-10-28',
+            'status' => 'hadir',
+            'clock_in' => '08:00:00',
+            'clock_out' => '17:00:00',
+        ]);
+
+        $detail = app(ReportService::class)->getEmployeeAttendanceDetail($employee, '2026-10-01', '2026-10-28');
+
+        $this->assertSame(28, $detail['summary']['total_days']);
+        $this->assertSame(1, $detail['summary']['hadir']);
+        $this->assertSame(27, $detail['summary']['alpha']);
+        $this->assertCount(28, $detail['days']);
+
+        // Check route
+        $response = $this->actingAs($admin)->get(route('reports.attendance.detail', [
+            'employee' => $employee->id,
+            'start_date' => '2026-10-01',
+            'end_date' => '2026-10-28',
+        ]));
+
+        $response->assertOk();
+        $response->assertSee('Detail Absensi Karyawan');
+        $response->assertSee('Wahid Detail');
+        $response->assertSee('Total Hari Kalender');
     }
 }

@@ -57,13 +57,19 @@
                     </div>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                <span class="text-slate-500">Aktif: <span class="font-semibold text-slate-700">{{ $row['total_days'] }}</span></span>
-                <span class="font-bold text-emerald-600">Hadir {{ $row['hadir'] }}</span>
-                <span class="text-amber-500">Sakit {{ $row['sakit'] }}</span>
-                <span class="text-indigo-500">Izin {{ $row['izin'] }}</span>
-                <span class="text-purple-500">Cuti {{ $row['cuti'] }}</span>
-                <span class="font-bold text-red-500">Alpha {{ $row['alpha'] }}</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-50">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span class="text-slate-500">Total: <span class="font-semibold text-slate-700">{{ $row['total_days'] }}</span></span>
+                    <span class="font-bold text-emerald-600">Hadir {{ $row['hadir'] }}</span>
+                    <span class="text-amber-500">Sakit {{ $row['sakit'] }}</span>
+                    <span class="text-indigo-500">Izin {{ $row['izin'] }}</span>
+                    <span class="text-purple-500">Cuti {{ $row['cuti'] }}</span>
+                    <span class="font-bold text-red-500">Alpha {{ $row['alpha'] }}</span>
+                </div>
+                <a href="{{ route('reports.attendance.detail', ['employee' => $row['employee_id'], 'start_date' => $startDate, 'end_date' => $endDate]) }}" class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    Detail
+                </a>
             </div>
         </div>
         @empty
@@ -78,13 +84,14 @@
                 <tr>
                     <th class="text-left py-3 px-4 font-semibold text-slate-600">Karyawan</th>
                     <th class="text-left py-3 px-4 font-semibold text-slate-600">Jabatan</th>
-                    <th class="text-center py-3 px-4 font-semibold text-slate-600">Total Hari Aktif</th>
+                    <th class="text-center py-3 px-4 font-semibold text-slate-600">Total Hari</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Hadir</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Sakit</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Izin</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Cuti</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Alpha</th>
-                    <th class="text-center py-3 px-4 font-semibold text-slate-600">Presentase</th>
+                    <th class="text-center py-3 px-4 font-semibold text-slate-600">Persentase</th>
+                    <th class="text-center py-3 px-4 font-semibold text-slate-600">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -106,9 +113,15 @@
                             <span class="text-xs font-semibold {{ $row['attendance_percentage'] >= 80 ? 'text-emerald-700' : ($row['attendance_percentage'] >= 60 ? 'text-amber-700' : 'text-red-700') }}">{{ $row['attendance_percentage'] }}%</span>
                         </div>
                     </td>
+                    <td class="py-3 px-4 text-center">
+                        <a href="{{ route('reports.attendance.detail', ['employee' => $row['employee_id'], 'start_date' => $startDate, 'end_date' => $endDate]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-semibold transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            Detail
+                        </a>
+                    </td>
                 </tr>
                 @empty
-                <tr><td colspan="9" class="py-8 text-center text-slate-400">Tidak ada data absensi.</td></tr>
+                <tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data absensi.</td></tr>
                 @endforelse
             </tbody>
         </table>
