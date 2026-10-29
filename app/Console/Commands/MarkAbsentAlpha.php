@@ -31,8 +31,8 @@ class MarkAbsentAlpha extends Command
         // Ambil semua karyawan aktif (exclude admin)
         $employees = Employee::where('is_active', true)
             ->whereHas('user', function ($q) {
-                $q->whereHas('roles', function ($r) {
-                    $r->where('name', '!=', 'admin');
+                $q->whereDoesntHave('roles', function ($r) {
+                    $r->where('name', 'admin');
                 });
             })
             ->get();

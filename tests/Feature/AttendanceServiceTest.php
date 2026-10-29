@@ -34,6 +34,54 @@ class AttendanceServiceTest extends TestCase
         $this->assertSame(1, $summary['tidak_hadir']);
     }
 
+    public function test_get_today_summary_excludes_admin_role_and_only_counts_staff(): void
+    {
+        $adminUser = User::create(['name' => 'Owner Admin', 'email' => 'admin-test@stockku.com', 'password' => 'password']);
+        $adminUser->assignRole(\Spatie\Permission\Models\Role::findOrCreate('admin'));
+        Employee::create([
+            'user_id' => $adminUser->id,
+            'nama' => 'Owner Admin',
+            'jabatan' => 'Owner',
+            'no_kontak' => '081234567899',
+            'tanggal_masuk' => now()->toDateString(),
+            'is_active' => true,
+        ]);
+
+        $kasirUser = User::create(['name' => 'Kasir 1', 'email' => 'kasir1-test@stockku.com', 'password' => 'password']);
+        $kasirUser->assignRole(\Spatie\Permission\Models\Role::findOrCreate('kasir'));
+        $kasirEmp = Employee::create([
+            'user_id' => $kasirUser->id,
+            'nama' => 'Kasir 1',
+            'jabatan' => 'Kasir',
+            'no_kontak' => '081234567891',
+            'tanggal_masuk' => now()->toDateString(),
+            'is_active' => true,
+        ]);
+        Attendance::create([
+            'employee_id' => $kasirEmp->id,
+            'tanggal' => now()->toDateString(),
+            'clock_in' => '08:00:00',
+            'status' => 'hadir',
+        ]);
+
+        $karyawanUser = User::create(['name' => 'Staff 1', 'email' => 'staff1-test@stockku.com', 'password' => 'password']);
+        $karyawanUser->assignRole(\Spatie\Permission\Models\Role::findOrCreate('karyawan'));
+        Employee::create([
+            'user_id' => $karyawanUser->id,
+            'nama' => 'Staff 1',
+            'jabatan' => 'Staff',
+            'no_kontak' => '081234567892',
+            'tanggal_masuk' => now()->toDateString(),
+            'is_active' => true,
+        ]);
+
+        $summary = app(AttendanceService::class)->getTodaySummary();
+
+        $this->assertSame(2, $summary['total']);
+        $this->assertSame(1, $summary['hadir']);
+        $this->assertSame(1, $summary['tidak_hadir']);
+    }
+
     public function test_product_with_sale_history_cannot_be_deleted(): void
     {
         $supplier = Supplier::create(['name' => 'Supplier Tes', 'code' => 'SUP-1', 'phone' => '081234567890']);

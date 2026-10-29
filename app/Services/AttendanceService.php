@@ -94,12 +94,33 @@ class AttendanceService
     public function getTodaySummary(): array
     {
         $today = Carbon::today()->toDateString();
-        $totalEmployees = Employee::where('is_active', true)->count();
-        $hadir = Attendance::whereDate('tanggal', $today)->where('status', 'hadir')->count();
+
+        $employeeQuery = Employee::where('is_active', true)
+            ->whereHas('user', function ($q) {
+                $q->whereDoesntHave('roles', function ($r) {
+                    $r->where('name', 'admin');
+                });
+                $q->where(function ($sub) {
+                    $sub->whereHas('roles', function ($r) {
+                        $r->whereIn('name', ['kasir', 'karyawan']);
+                    })->orWhereDoesntHave('roles');
+                });
+            });
+
+        $totalEmployees = (clone $employeeQuery)->count();
+        $employeeIds = (clone $employeeQuery)->pluck('id');
+
+        $hadir = Attendance::whereDate('tanggal', $today)
+            ->whereIn('employee_id', $employeeIds)
+            ->where('status', 'hadir')
+            ->count();
+
         $berizin = LeaveRequest::where('status', 'approved')
+            ->whereIn('employee_id', $employeeIds)
             ->whereDate('tanggal_mulai', '<=', $today)
             ->whereDate('tanggal_selesai', '>=', $today)
             ->count();
+
         $tidakHadir = max(0, $totalEmployees - $hadir - $berizin);
 
         return [
