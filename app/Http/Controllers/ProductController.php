@@ -34,8 +34,24 @@ class ProductController extends Controller
     public function create()
     {
         $categories = $this->categoryService->getActive();
+        $categorySkus = [];
+        foreach ($categories as $cat) {
+            $categorySkus[$cat->id] = $this->productService->generateSku($cat->id);
+        }
 
-        return view('products.create', compact('categories'));
+        return view('products.create', compact('categories', 'categorySkus'));
+    }
+
+    public function generateSku(\Illuminate\Http\Request $request)
+    {
+        $categoryId = (int) $request->query('category_id');
+        if (!$categoryId) {
+            return response()->json(['sku' => '']);
+        }
+
+        $sku = $this->productService->generateSku($categoryId);
+
+        return response()->json(['sku' => $sku]);
     }
 
     public function store(ProductRequest $request)
@@ -148,24 +164,7 @@ class ProductController extends Controller
                     ['slug' => \Illuminate\Support\Str::slug($catName), 'is_active' => true]
                 );
 
-                $prefix = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $category->name), 0, 3));
-                if (strlen($prefix) < 3) {
-                    $prefix = str_pad($prefix, 3, 'X');
-                }
-                
-                $lastProduct = \App\Models\Product::where('sku', 'like', "{$prefix}-%")->orderBy('id', 'desc')->first();
-                $nextNumber = 1;
-                if ($lastProduct) {
-                    $parts = explode('-', $lastProduct->sku);
-                    if (count($parts) > 1) {
-                        $nextNumber = (int) end($parts) + 1;
-                    }
-                }
-                
-                do {
-                    $sku = $prefix . '-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
-                    $nextNumber++;
-                } while (\App\Models\Product::where('sku', $sku)->exists());
+                $sku = $this->productService->generateSku($category->id);
 
                 $data = [
                     'category_id' => $category->id,

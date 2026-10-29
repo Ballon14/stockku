@@ -11,6 +11,15 @@ class ProductRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->isMethod('post') && empty($this->sku) && !empty($this->category_id)) {
+            $this->merge([
+                'sku' => app(\App\Services\ProductService::class)->generateSku((int) $this->category_id),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         $id = $this->route('product')?->id;
