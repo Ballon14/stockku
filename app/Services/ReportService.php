@@ -495,10 +495,15 @@ class ReportService
             ->where('status', '!=', 'returned')
             ->sum('grand_total');
 
+        $salesCountThisMonth = Sale::where('created_at', '>=', $startOfMonth)
+            ->where('status', '!=', 'returned')
+            ->count();
+
         return [
             'sales_today' => (float) $salesToday->total,
             'sales_count_today' => (int) $salesToday->jumlah,
             'sales_this_month' => $salesThisMonth,
+            'sales_count_this_month' => $salesCountThisMonth,
             'sales_chart' => $salesChart,
             'top_products' => $topProducts,
             'low_stock' => $lowStock,
