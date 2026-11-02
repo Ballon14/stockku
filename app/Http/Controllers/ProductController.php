@@ -65,7 +65,11 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         $product->load('category');
-        $stockMovements = $this->stockService->getMovements($product->id);
+        $perPage = request()->integer('per_page', 10);
+        if ($perPage < 5 || $perPage > 50) {
+            $perPage = 10;
+        }
+        $stockMovements = $this->stockService->getMovements($product->id, null, null, $perPage);
 
         return view('products.show', compact('product', 'stockMovements'));
     }

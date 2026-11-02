@@ -62,7 +62,7 @@ class StockService
         });
     }
 
-    public function getMovements(int $productId, $startDate = null, $endDate = null)
+    public function getMovements(int $productId, $startDate = null, $endDate = null, int $perPage = 10)
     {
         $query = StockMovement::where('product_id', $productId)
             ->with('user')
@@ -75,6 +75,6 @@ class StockService
             $query->where('created_at', '<', Carbon::parse($endDate)->addDay());
         }
 
-        return $query->paginate(20);
+        return $query->paginate($perPage);
     }
 }
