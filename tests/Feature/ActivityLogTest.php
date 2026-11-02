@@ -183,4 +183,41 @@ class ActivityLogTest extends TestCase
             ->assertSee('Logout kasir.')
             ->assertDontSee('Login admin.');
     }
+
+    public function test_action_labels_and_badges_are_properly_formatted(): void
+    {
+        $logProductUpdate = new ActivityLog(['action' => 'product.update']);
+        $this->assertSame('Ubah Produk', $logProductUpdate->action_label);
+        $this->assertStringContainsString('blue', $logProductUpdate->action_badge_class);
+
+        $logCategoryCreate = new ActivityLog(['action' => 'category.create']);
+        $this->assertSame('Tambah Kategori', $logCategoryCreate->action_label);
+        $this->assertStringContainsString('emerald', $logCategoryCreate->action_badge_class);
+
+        $logSupplierCreate = new ActivityLog(['action' => 'supplier.create']);
+        $this->assertSame('Tambah Supplier', $logSupplierCreate->action_label);
+        $this->assertStringContainsString('emerald', $logSupplierCreate->action_badge_class);
+
+        $logProductCreate = new ActivityLog(['action' => 'product.create']);
+        $this->assertSame('Tambah Produk', $logProductCreate->action_label);
+        $this->assertStringContainsString('emerald', $logProductCreate->action_badge_class);
+
+        $logStockAdjust = new ActivityLog(['action' => 'stock.adjust']);
+        $this->assertSame('Penyesuaian Stok', $logStockAdjust->action_label);
+        $this->assertStringContainsString('purple', $logStockAdjust->action_badge_class);
+
+        $logEmployeeDelete = new ActivityLog(['action' => 'employee.delete']);
+        $this->assertSame('Hapus Karyawan', $logEmployeeDelete->action_label);
+        $this->assertStringContainsString('rose', $logEmployeeDelete->action_badge_class);
+
+        $admin = $this->createUserWithRole('admin');
+        app(ActivityLogger::class)->log('product.update', 'Produk diubah.', $admin);
+        app(ActivityLogger::class)->log('category.create', 'Kategori dibuat.', $admin);
+
+        $this->actingAs($admin)
+            ->get(route('activity-logs.index'))
+            ->assertOk()
+            ->assertSee('Ubah Produk')
+            ->assertSee('Tambah Kategori');
+    }
 }

@@ -7,113 +7,6 @@
     </div>
 </x-slot>
 
-@php
-    $badge = [
-        // Autentikasi & Akun
-        'auth.login' => 'bg-indigo-50 text-indigo-700 border border-indigo-200/60',
-        'auth.login_failed' => 'bg-rose-50 text-rose-700 border border-rose-200/60',
-        'auth.logout' => 'bg-slate-100 text-slate-700 border border-slate-200/60',
-        'password.update' => 'bg-amber-50 text-amber-700 border border-amber-200/60',
-        'profile.update' => 'bg-sky-50 text-sky-700 border border-sky-200/60',
-
-        // Penjualan & Retur
-        'sale.create' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-        'sale.return' => 'bg-amber-50 text-amber-700 border border-amber-200/60',
-
-        // Pembelian & Tagihan
-        'purchase.create' => 'bg-teal-50 text-teal-700 border border-teal-200/60',
-        'purchase.payment' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-        'purchase.return' => 'bg-amber-50 text-amber-700 border border-amber-200/60',
-
-        // Stok & Produk
-        'stock.adjust' => 'bg-purple-50 text-purple-700 border border-purple-200/60',
-        'product.create' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-        'product.update' => 'bg-blue-50 text-blue-700 border border-blue-200/60',
-        'product.delete' => 'bg-rose-50 text-rose-700 border border-rose-200/60',
-        'product.import' => 'bg-cyan-50 text-cyan-700 border border-cyan-200/60',
-        'product.sync_price' => 'bg-violet-50 text-violet-700 border border-violet-200/60',
-
-        // Kategori & Supplier
-        'category.create' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-        'category.update' => 'bg-blue-50 text-blue-700 border border-blue-200/60',
-        'category.delete' => 'bg-rose-50 text-rose-700 border border-rose-200/60',
-        'category.toggle_active' => 'bg-amber-50 text-amber-700 border border-amber-200/60',
-        'supplier.create' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-        'supplier.update' => 'bg-blue-50 text-blue-700 border border-blue-200/60',
-        'supplier.delete' => 'bg-rose-50 text-rose-700 border border-rose-200/60',
-
-        // Karyawan
-        'employee.create' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-        'employee.update' => 'bg-blue-50 text-blue-700 border border-blue-200/60',
-        'employee.toggle_active' => 'bg-amber-50 text-amber-700 border border-amber-200/60',
-        'employee.delete' => 'bg-rose-50 text-rose-700 border border-rose-200/60',
-
-        // Absensi & Cuti
-        'attendance.clock_in' => 'bg-indigo-50 text-indigo-700 border border-indigo-200/60',
-        'attendance.clock_out' => 'bg-slate-100 text-slate-700 border border-slate-200/60',
-        'leave.create' => 'bg-purple-50 text-purple-700 border border-purple-200/60',
-        'leave.approve' => 'bg-emerald-50 text-emerald-700 border border-emerald-200/60',
-        'leave.reject' => 'bg-rose-50 text-rose-700 border border-rose-200/60',
-        'leave.cancel' => 'bg-slate-100 text-slate-700 border border-slate-200/60',
-    ];
-
-    $label = [
-        // Autentikasi & Akun
-        'auth.login' => 'Login',
-        'auth.login_failed' => 'Login Gagal',
-        'auth.logout' => 'Logout',
-        'password.update' => 'Ganti Sandi',
-        'profile.update' => 'Ubah Profil',
-
-        // Penjualan & Retur
-        'sale.create' => 'Penjualan',
-        'sale.return' => 'Retur Penjualan',
-
-        // Pembelian & Tagihan
-        'purchase.create' => 'Pembelian',
-        'purchase.payment' => 'Bayar Tagihan',
-        'purchase.return' => 'Retur Pembelian',
-
-        // Stok & Produk
-        'stock.adjust' => 'Penyesuaian Stok',
-        'product.create' => 'Tambah Produk',
-        'product.update' => 'Ubah Produk',
-        'product.delete' => 'Hapus Produk',
-        'product.import' => 'Impor Produk',
-        'product.sync_price' => 'Sinkron Harga',
-
-        // Kategori & Supplier
-        'category.create' => 'Tambah Kategori',
-        'category.update' => 'Ubah Kategori',
-        'category.delete' => 'Hapus Kategori',
-        'category.toggle_active' => 'Status Kategori',
-        'supplier.create' => 'Tambah Supplier',
-        'supplier.update' => 'Ubah Supplier',
-        'supplier.delete' => 'Hapus Supplier',
-
-        // Karyawan
-        'employee.create' => 'Tambah Karyawan',
-        'employee.update' => 'Ubah Karyawan',
-        'employee.toggle_active' => 'Status Karyawan',
-        'employee.delete' => 'Hapus Karyawan',
-
-        // Absensi & Cuti
-        'attendance.clock_in' => 'Clock In',
-        'attendance.clock_out' => 'Clock Out',
-        'leave.create' => 'Pengajuan Izin',
-        'leave.approve' => 'Izin Disetujui',
-        'leave.reject' => 'Izin Ditolak',
-        'leave.cancel' => 'Izin Dibatalkan',
-    ];
-
-    $formatAction = function ($action) use ($label) {
-        if (isset($label[$action])) {
-            return $label[$action];
-        }
-        return \Illuminate\Support\Str::headline(str_replace(['.', '_'], ' ', $action));
-    };
-@endphp
-
 <!-- Stats -->
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5">
@@ -148,7 +41,7 @@
                 <option value="">Semua Aksi</option>
                 @foreach($actions as $a)
                     <option value="{{ $a }}" {{ request('action') == $a ? 'selected' : '' }}>
-                        {{ $formatAction($a) }}
+                        {{ \App\Models\ActivityLog::formatActionLabel($a) }}
                     </option>
                 @endforeach
             </select>
@@ -186,8 +79,9 @@
                     <p class="text-sm font-semibold text-slate-800 truncate">{{ $log->user?->name ?? 'Sistem / Tidak dikenal' }}</p>
                     <p class="text-xs text-slate-400 mt-0.5">{{ $log->created_at->format('d/m/Y H:i:s') }}</p>
                 </div>
-                <span class="shrink-0 inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $badge[$log->action] ?? 'bg-slate-100 text-slate-700 border border-slate-200/60' }}">
-                    {{ $formatAction($log->action) }}
+                <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $log->action_badge_class }}">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $log->action_dot_class }}"></span>
+                    <span>{{ $log->action_label }}</span>
                 </span>
             </div>
             <p class="text-sm text-slate-600 break-words leading-relaxed">{{ $log->description }}</p>
@@ -225,8 +119,9 @@
                         @if($log->role)<p class="text-xs text-slate-400 capitalize">{{ $log->role }}</p>@endif
                     </td>
                     <td class="py-3 px-4 whitespace-nowrap">
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $badge[$log->action] ?? 'bg-slate-100 text-slate-700 border border-slate-200/60' }}">
-                            {{ $formatAction($log->action) }}
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $log->action_badge_class }}">
+                            <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $log->action_dot_class }}"></span>
+                            <span>{{ $log->action_label }}</span>
                         </span>
                     </td>
                     <td class="py-3 px-4 text-slate-600 break-words min-w-[220px]">{{ $log->description }}</td>
