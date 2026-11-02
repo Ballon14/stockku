@@ -327,6 +327,7 @@
                 return {
                     search: config.search || '',
                     categoryId: config.categoryId || '',
+                    stockStatus: config.stockStatus || '',
                     baseUrl: config.baseUrl,
                     loading: false,
                     abortController: null,
@@ -347,6 +348,7 @@
                             const params = new URLSearchParams(window.location.search);
                             this.search = params.get('search') || '';
                             this.categoryId = params.get('category_id') || '';
+                            this.stockStatus = params.get('stock_status') || '';
                             this.fetchResults(window.location.href, false);
                         });
                     },
@@ -362,6 +364,7 @@
                     resetFilters() {
                         this.search = '';
                         this.categoryId = '';
+                        this.stockStatus = '';
                         this.fetchResults();
                         this.$nextTick(() => {
                             this.$refs.searchInput?.focus();
@@ -379,6 +382,9 @@
                             }
                             if (this.categoryId) {
                                 url.searchParams.set('category_id', this.categoryId);
+                            }
+                            if (this.stockStatus) {
+                                url.searchParams.set('stock_status', this.stockStatus);
                             }
                         }
 
@@ -426,8 +432,31 @@
     <div x-data="productLiveSearch({
         search: @js($search ?? ''),
         categoryId: @js($categoryId ?? ''),
+        stockStatus: @js($stockStatus ?? ''),
         baseUrl: @js(route('products.index'))
     })" x-init="init()">
+        <!-- Peringatan Stok Menipis -->
+        @if(isset($lowStockCount) && $lowStockCount > 0)
+            <div class="mb-4 p-4 bg-amber-50/90 border border-amber-200/90 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-amber-900">Perhatian: Ada {{ $lowStockCount }} produk dengan stok mencapai batas minimum / habis</p>
+                        <p class="text-xs text-amber-700 mt-0.5">Barang dengan sorotan kuning/merah perlu segera dilakukan pengadaan (restock).</p>
+                    </div>
+                </div>
+                <button type="button" @click="stockStatus = (stockStatus === 'all_low' ? '' : 'all_low'); fetchResults();"
+                    class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border shadow-xs"
+                    :class="stockStatus === 'all_low' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-300 hover:bg-amber-100'">
+                    <span x-text="stockStatus === 'all_low' ? 'Tampilkan Semua Produk' : 'Filter Stok Menipis ({{ $lowStockCount }})'"></span>
+                </button>
+            </div>
+        @endif
+
         <!-- Filter -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-6">
             <form method="GET" action="{{ route('products.index') }}" @submit.prevent="fetchResults()" class="flex flex-wrap gap-3 items-end">
@@ -461,7 +490,7 @@
                         </button>
                     </div>
                 </div>
-                <div class="w-48">
+                <div class="w-44">
                     <label class="text-xs font-medium text-slate-500">Kategori</label>
                     <select name="category_id"
                         x-model="categoryId"
@@ -472,6 +501,19 @@
                             <option value="{{ $cat->id }}" {{ $categoryId == $cat->id ? 'selected' : '' }}>
                                 {{ $cat->name }}</option>
                         @endforeach
+                    </select>
+                </div>
+                <div class="w-48">
+                    <label class="text-xs font-medium text-slate-500">Status Stok</label>
+                    <select name="stock_status"
+                        x-model="stockStatus"
+                        @change="fetchResults()"
+                        class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200 transition-all">
+                        <option value="">Semua Stok</option>
+                        <option value="all_low">Menipis / Habis</option>
+                        <option value="low">Menipis (&le; Batas Min)</option>
+                        <option value="out">Habis (0)</option>
+                        <option value="safe">Stok Aman</option>
                     </select>
                 </div>
                 <button type="submit"

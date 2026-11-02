@@ -11,7 +11,7 @@ class ProductService
     public function __construct(
         protected PriceChangeService $priceChangeService,
     ) {}
-    public function getAll($search = null, $categoryId = null)
+    public function getAll($search = null, $categoryId = null, ?string $stockStatus = null)
     {
         $query = Product::with('category');
 
@@ -27,6 +27,16 @@ class ProductService
 
         if ($categoryId) {
             $query->where('category_id', $categoryId);
+        }
+
+        if ($stockStatus === 'all_low') {
+            $query->whereColumn('stok', '<=', 'min_stok');
+        } elseif ($stockStatus === 'low') {
+            $query->whereColumn('stok', '<=', 'min_stok')->where('stok', '>', 0);
+        } elseif ($stockStatus === 'out') {
+            $query->where('stok', '<=', 0);
+        } elseif ($stockStatus === 'safe') {
+            $query->whereColumn('stok', '>', 'min_stok');
         }
 
         return $query->latest()->paginate(15);
@@ -162,6 +172,13 @@ class ProductService
             ->where('is_active', true)
             ->with('category')
             ->get();
+    }
+
+    public function getLowStockCount(): int
+    {
+        return Product::whereColumn('stok', '<=', 'min_stok')
+            ->where('is_active', true)
+            ->count();
     }
 
     public function searchForPos(string $search)

@@ -21,14 +21,16 @@ class ProductController extends Controller
     {
         $search = request('search');
         $categoryId = request('category_id');
-        $products = $this->productService->getAll($search, $categoryId);
+        $stockStatus = request('stock_status');
+        $products = $this->productService->getAll($search, $categoryId, $stockStatus);
         $categories = $this->categoryService->getActive();
+        $lowStockCount = $this->productService->getLowStockCount();
 
         if (request()->ajax()) {
             return view('products._table', compact('products'));
         }
 
-        return view('products.index', compact('products', 'categories', 'search', 'categoryId'));
+        return view('products.index', compact('products', 'categories', 'search', 'categoryId', 'stockStatus', 'lowStockCount'));
     }
 
     public function create()
