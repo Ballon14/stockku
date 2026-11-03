@@ -108,7 +108,7 @@ class SecurityFixesTest extends TestCase
         $this->get(route('sales.receipt', $sale))->assertForbidden();
     }
 
-    public function test_delete_employee_deactivates_user_and_sessions(): void
+    public function test_delete_employee_deletes_user_and_sessions(): void
     {
         $this->adminUser();
         $user = User::create([
@@ -137,8 +137,47 @@ class SecurityFixesTest extends TestCase
         app(EmployeeService::class)->delete($employee);
 
         $this->assertDatabaseMissing('employees', ['id' => $employee->id]);
-        $this->assertSame(false, (bool) $user->fresh()->is_active);
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
         $this->assertDatabaseMissing('sessions', ['user_id' => $user->id]);
+    }
+
+    public function test_delete_employee_preserves_sales_history_with_null_user(): void
+    {
+        $this->adminUser();
+        $user = User::create([
+            'name' => 'Kasir Dihapus',
+            'email' => 'kasir-hapus-'.uniqid().'@stockku.com',
+            'password' => 'password',
+            'is_active' => true,
+        ]);
+        $employee = Employee::create([
+            'user_id' => $user->id,
+            'nama' => $user->name,
+            'jabatan' => 'Kasir',
+            'no_kontak' => '08123456780',
+            'tanggal_masuk' => now()->toDateString(),
+            'is_active' => true,
+        ]);
+
+        $sale = Sale::create([
+            'user_id' => $user->id,
+            'invoice_number' => 'INV-TEST-'.uniqid(),
+            'subtotal' => 25000,
+            'diskon' => 0,
+            'grand_total' => 25000,
+            'bayar' => 25000,
+            'kembalian' => 0,
+            'status' => 'completed',
+        ]);
+
+        app(EmployeeService::class)->delete($employee);
+
+        $this->assertDatabaseMissing('employees', ['id' => $employee->id]);
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+
+        $sale->refresh();
+        $this->assertNull($sale->user_id);
+        $this->assertSame('User Dihapus', $sale->user->name);
     }
 
 

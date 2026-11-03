@@ -80,12 +80,19 @@ class EmployeeService
     public function delete(Employee $employee): bool
     {
         return DB::transaction(function () use ($employee) {
-            if ($employee->user) {
-                $employee->user->update(['is_active' => false]);
-                DB::table('sessions')->where('user_id', $employee->user->id)->delete();
+            $user = $employee->user;
+
+            if ($user) {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
             }
 
-            return $employee->delete();
+            $employee->delete();
+
+            if ($user) {
+                $user->delete();
+            }
+
+            return true;
         });
     }
 }
