@@ -206,6 +206,7 @@ class ReportService
             $sakit = 0;
             $izin = 0;
             $cuti = 0;
+            $libur = 0;
             $alpha = 0;
 
             if ($empStart->lte($effectiveEnd)) {
@@ -241,6 +242,8 @@ class ReportService
                             } else {
                                 $alpha++;
                             }
+                        } elseif (\App\Models\Holiday::isHoliday($cursor)) {
+                            $libur++;
                         } else {
                             $alpha++;
                         }
@@ -248,17 +251,20 @@ class ReportService
                 }
             }
 
+            $workingDays = $totalDays - $libur;
             $rows[] = [
                 'employee_id' => $employee->id,
                 'employee_name' => $employee->nama,
                 'employee_jabatan' => $employee->jabatan,
                 'total_days' => $totalDays,
+                'working_days' => $workingDays,
                 'hadir' => $hadir,
                 'sakit' => $sakit,
                 'izin' => $izin,
                 'cuti' => $cuti,
+                'libur' => $libur,
                 'alpha' => $alpha,
-                'attendance_percentage' => $totalDays > 0 ? (int) round(($hadir / $totalDays) * 100) : 0,
+                'attendance_percentage' => $workingDays > 0 ? (int) round(($hadir / $workingDays) * 100) : 100,
             ];
         }
 
@@ -313,6 +319,7 @@ class ReportService
         $sakit = 0;
         $izin = 0;
         $cuti = 0;
+        $libur = 0;
         $alpha = 0;
 
         for ($cursor = $start->copy(); $cursor->lte($end); $cursor->addDay()) {
@@ -337,10 +344,7 @@ class ReportService
                 $status = $att->status;
                 $clockIn = $att->clock_in ? (is_string($att->clock_in) ? substr($att->clock_in, 11, 8) ?: $att->clock_in : Carbon::parse($att->clock_in)->format('H:i:s')) : null;
                 $clockOut = $att->clock_out ? (is_string($att->clock_out) ? substr($att->clock_out, 11, 8) ?: $att->clock_out : Carbon::parse($att->clock_out)->format('H:i:s')) : null;
-                $labels = [];
-                if ($att->shift?->is_longshift) $labels[] = 'Long Shift';
-                if ($att->shift?->is_holiday) $labels[] = 'Hari Libur';
-                $shiftName = $att->shift ? ($att->shift->name . ($labels ? ' (' . implode(', ', $labels) . ')' : '')) : '-';
+                $shiftName = $att->shift ? ($att->shift->name . ($att->shift->is_longshift ? ' (Long Shift)' : '')) : '-';
                 $keterangan = $att->keterangan;
 
                 $totalDays++;
@@ -373,6 +377,11 @@ class ReportService
                     } else {
                         $alpha++;
                     }
+                } elseif (\App\Models\Holiday::isHoliday($cursor)) {
+                    $status = 'libur';
+                    $keterangan = \App\Models\Holiday::getHolidayReason($cursor) ?: 'Hari Libur Operasional';
+                    $totalDays++;
+                    $libur++;
                 } else {
                     $status = 'alpha';
                     $keterangan = 'Tidak hadir tanpa keterangan (Alpha)';
@@ -398,18 +407,22 @@ class ReportService
         // Urutkan tanggal dari yang terbaru ke terlama
         usort($days, fn ($a, $b) => strcmp($b['date'], $a['date']));
 
+        $workingDays = $totalDays - $libur;
+
         return [
             'employee' => $employee,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'summary' => [
                 'total_days' => $totalDays,
+                'working_days' => $workingDays,
                 'hadir' => $hadir,
                 'sakit' => $sakit,
                 'izin' => $izin,
                 'cuti' => $cuti,
+                'libur' => $libur,
                 'alpha' => $alpha,
-                'attendance_percentage' => $totalDays > 0 ? (int) round(($hadir / $totalDays) * 100) : 0,
+                'attendance_percentage' => $workingDays > 0 ? (int) round(($hadir / $workingDays) * 100) : 100,
             ],
             'days' => $days,
         ];

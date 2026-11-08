@@ -89,7 +89,7 @@
             <p class="text-xs font-medium text-slate-500">Total Hari Kalender</p>
             <p class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">{{ $detail['summary']['total_days'] }}</p>
         </div>
-        <p class="text-[11px] sm:text-xs text-slate-400 mt-2">Hari evaluasi aktif</p>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-2">Kerja: {{ $detail['summary']['working_days'] }} | Libur: {{ $detail['summary']['libur'] }}</p>
     </div>
 
     <!-- Hadir -->
@@ -179,6 +179,11 @@
                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5"></span>
                             Cuti
+                        </span>
+                    @elseif($day['status'] === 'libur')
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                            Libur
                         </span>
                     @elseif($day['status'] === 'alpha')
                         <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
@@ -277,7 +282,12 @@
                                 <span class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5"></span>
                                 Cuti
                             </span>
-                        @elseif($day['status'] === 'alpha')
+                        @elseif($day['status'] === 'libur')
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
+                            Libur
+                        </span>
+                    @elseif($day['status'] === 'alpha')
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                                 <span class="w-1.5 h-1.5 rounded-full bg-rose-500 mr-1.5"></span>
                                 Alpha

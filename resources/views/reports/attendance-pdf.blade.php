@@ -39,6 +39,7 @@
                 <th class="text-left">Jabatan</th>
                 <th>Total Hari</th>
                 <th>Hadir</th>
+                <th>Libur</th>
                 <th>Sakit</th>
                 <th>Izin</th>
                 <th>Cuti</th>
@@ -53,6 +54,7 @@
                 <td class="text-left">{{ $row['employee_jabatan'] }}</td>
                 <td class="text-center">{{ $row['total_days'] }}</td>
                 <td class="text-center">{{ $row['hadir'] }}</td>
+                <td class="text-center">{{ $row['libur'] ?? 0 }}</td>
                 <td class="text-center">{{ $row['sakit'] }}</td>
                 <td class="text-center">{{ $row['izin'] }}</td>
                 <td class="text-center">{{ $row['cuti'] }}</td>

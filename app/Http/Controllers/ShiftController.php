@@ -24,11 +24,9 @@ class ShiftController extends Controller
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i',
             'is_longshift' => 'nullable|boolean',
-            'is_holiday' => 'nullable|boolean',
         ]);
 
         $validated['is_longshift'] = $request->boolean('is_longshift');
-        $validated['is_holiday'] = $request->boolean('is_holiday');
 
         \App\Models\Shift::create($validated);
 
@@ -47,11 +45,9 @@ class ShiftController extends Controller
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i',
             'is_longshift' => 'nullable|boolean',
-            'is_holiday' => 'nullable|boolean',
         ]);
 
         $validated['is_longshift'] = $request->boolean('is_longshift');
-        $validated['is_holiday'] = $request->boolean('is_holiday');
 
         $shift->update($validated);
 

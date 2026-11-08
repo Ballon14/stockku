@@ -34,15 +34,20 @@ class EnsureAttended
             return $next($request);
         }
 
+        $isHoliday = \App\Models\Holiday::isHoliday(now());
+        $holidayReason = $isHoliday ? \App\Models\Holiday::getHolidayReason(now()) : null;
+
         // Aksi tulis tetap diblokir sampai clock-in
         if (! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
             $attendance = $user->employee->attendances()
                 ->whereDate('tanggal', now()->toDateString())
                 ->first();
 
-            $message = $attendance && $attendance->clock_out
-                ? 'Anda sudah clock-out hari ini. Aksi ini hanya dapat dilakukan setelah clock-in kembali besok.'
-                : 'Anda wajib clock-in terlebih dahulu untuk melakukan aksi ini.';
+            $message = $isHoliday
+                ? "Hari ini toko libur operasional ({$holidayReason}). Aksi perubahan data/transaksi tidak dapat dilakukan."
+                : ($attendance && $attendance->clock_out
+                    ? 'Anda sudah clock-out hari ini. Aksi ini hanya dapat dilakukan setelah clock-in kembali besok.'
+                    : 'Anda wajib clock-in terlebih dahulu untuk melakukan aksi ini.');
 
             if ($request->expectsJson()) {
                 return response()->json(['error' => $message], 403);
@@ -53,14 +58,18 @@ class EnsureAttended
 
         // Mode baca: akses halaman diizinkan dengan penanda mode baca
         view()->share('attendanceReadOnly', true);
+        view()->share('isHolidayToday', $isHoliday);
+        view()->share('holidayReasonToday', $holidayReason);
 
         $attendance = $user->employee->attendances()
             ->whereDate('tanggal', now()->toDateString())
             ->first();
 
-        $msg = $attendance && $attendance->clock_out
-            ? 'Anda sudah clock-out hari ini. Aplikasi sekarang dalam Mode Baca (read-only).'
-            : 'Anda berada dalam Mode Baca karena belum melakukan clock-in. Silakan clock-in untuk mengaktifkan seluruh fitur.';
+        $msg = $isHoliday
+            ? "Hari ini toko libur operasional ({$holidayReason}). Aplikasi berjalan dalam Mode Baca."
+            : ($attendance && $attendance->clock_out
+                ? 'Anda sudah clock-out hari ini. Aplikasi sekarang dalam Mode Baca (read-only).'
+                : 'Anda berada dalam Mode Baca karena belum melakukan clock-in. Silakan clock-in untuk mengaktifkan seluruh fitur.');
             
         session()->now('warning', $msg);
 

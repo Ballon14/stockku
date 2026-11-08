@@ -121,13 +121,20 @@ class AttendanceService
             ->whereDate('tanggal_selesai', '>=', $today)
             ->count();
 
-        $tidakHadir = max(0, $totalEmployees - $hadir - $berizin);
+        $isHolidayToday = \App\Models\Holiday::isHoliday($today);
+        $holidayReason = $isHolidayToday ? \App\Models\Holiday::getHolidayReason($today) : null;
+
+        $libur = $isHolidayToday ? max(0, $totalEmployees - $hadir - $berizin) : 0;
+        $tidakHadir = $isHolidayToday ? 0 : max(0, $totalEmployees - $hadir - $berizin);
 
         return [
             'total' => $totalEmployees,
             'hadir' => $hadir,
             'berizin' => $berizin,
+            'libur' => $libur,
             'tidak_hadir' => $tidakHadir,
+            'is_holiday' => $isHolidayToday,
+            'holiday_reason' => $holidayReason,
         ];
     }
 

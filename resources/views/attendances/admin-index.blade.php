@@ -80,9 +80,6 @@
                         @if($att->shift->is_longshift)
                             <span class="px-1 rounded text-[10px] font-bold bg-purple-100 text-purple-700">Long</span>
                         @endif
-                        @if($att->shift->is_holiday)
-                            <span class="px-1 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Libur</span>
-                        @endif
                     </span>
                     @endif
                     @if($att->is_late)
@@ -121,9 +118,6 @@
                                     {{ $att->shift->name }}
                                     @if($att->shift->is_longshift)
                                         <span class="px-1 rounded text-[10px] font-bold bg-purple-100 text-purple-700">Long</span>
-                                    @endif
-                                    @if($att->shift->is_holiday)
-                                        <span class="px-1 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Libur</span>
                                     @endif
                                 </span>
                             @else

@@ -43,6 +43,10 @@ Route::middleware(['auth', 'ensure-attended'])->group(function () {
         Route::get('/products/generate-sku', [ProductController::class, 'generateSku'])->name('products.generate-sku');
         Route::resource('products', ProductController::class);
         Route::resource('shifts', App\Http\Controllers\ShiftController::class)->except('show');
+        Route::get('/holidays', [\App\Http\Controllers\HolidayController::class, 'index'])->name('holidays.index');
+        Route::post('/holidays/weekly', [\App\Http\Controllers\HolidayController::class, 'updateWeekly'])->name('holidays.update-weekly');
+        Route::post('/holidays', [\App\Http\Controllers\HolidayController::class, 'store'])->name('holidays.store');
+        Route::delete('/holidays/{holiday}', [\App\Http\Controllers\HolidayController::class, 'destroy'])->name('holidays.destroy');
         Route::resource('suppliers', SupplierController::class)->except('show');
         Route::resource('employees', EmployeeController::class)->except('show');
         Route::post('/employees/{employee}/toggle-active', [EmployeeController::class, 'toggleActive'])->name('employees.toggle-active');

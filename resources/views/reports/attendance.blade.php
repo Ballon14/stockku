@@ -61,6 +61,7 @@
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span class="text-slate-500">Total: <span class="font-semibold text-slate-700">{{ $row['total_days'] }}</span></span>
                     <span class="font-bold text-emerald-600">Hadir {{ $row['hadir'] }}</span>
+                    <span class="text-teal-600 font-medium">Libur {{ $row['libur'] ?? 0 }}</span>
                     <span class="text-amber-500">Sakit {{ $row['sakit'] }}</span>
                     <span class="text-indigo-500">Izin {{ $row['izin'] }}</span>
                     <span class="text-purple-500">Cuti {{ $row['cuti'] }}</span>
@@ -86,6 +87,7 @@
                     <th class="text-left py-3 px-4 font-semibold text-slate-600">Jabatan</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Total Hari</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Hadir</th>
+                    <th class="text-center py-3 px-4 font-semibold text-slate-600">Libur</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Sakit</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Izin</th>
                     <th class="text-center py-3 px-4 font-semibold text-slate-600">Cuti</th>
@@ -101,6 +103,7 @@
                     <td class="py-3 px-4 text-slate-500">{{ $row['employee_jabatan'] }}</td>
                     <td class="py-3 px-4 text-center font-semibold text-slate-700">{{ $row['total_days'] }}</td>
                     <td class="py-3 px-4 text-center font-bold text-emerald-600">{{ $row['hadir'] }}</td>
+                    <td class="py-3 px-4 text-center text-teal-600 font-medium">{{ $row['libur'] ?? 0 }}</td>
                     <td class="py-3 px-4 text-center text-amber-500">{{ $row['sakit'] }}</td>
                     <td class="py-3 px-4 text-center text-indigo-500">{{ $row['izin'] }}</td>
                     <td class="py-3 px-4 text-center text-purple-500">{{ $row['cuti'] }}</td>

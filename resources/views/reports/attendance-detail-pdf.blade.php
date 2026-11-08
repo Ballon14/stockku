@@ -25,6 +25,7 @@
         .badge-sakit { color: #d97706; }
         .badge-izin { color: #4f46e5; }
         .badge-cuti { color: #7c3aed; }
+        .badge-libur { color: #059669; }
         .badge-alpha { color: #dc2626; }
     </style>
 </head>
@@ -110,6 +111,8 @@
                         <span class="badge badge-sakit">Sakit</span>
                     @elseif($day['status'] === 'cuti')
                         <span class="badge badge-cuti">Cuti</span>
+                    @elseif($day['status'] === 'libur')
+                        <span class="badge badge-libur">Libur</span>
                     @elseif($day['status'] === 'alpha')
                         <span class="badge badge-alpha">Alpha</span>
                     @elseif($day['status'] === 'belum_berjalan')

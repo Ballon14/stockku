@@ -5,7 +5,22 @@
 </x-slot>
 
 <div class="max-w-xl mx-auto mt-8">
-    @if(!$todayAttendance || !$todayAttendance->clock_in)
+    @php
+        $isHolidayToday = \App\Models\Holiday::isHoliday(now());
+        $holidayReason = \App\Models\Holiday::getHolidayReason(now());
+    @endphp
+
+    @if($isHolidayToday)
+    <div class="mb-4 flex items-start gap-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 p-4">
+        <span class="shrink-0 w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </span>
+        <div>
+            <p class="font-bold text-sm">Hari Ini Libur: {{ $holidayReason }}</p>
+            <p class="text-xs mt-0.5 text-amber-800">Hari ini toko libur operasional. Karyawan tidak perlu melakukan presensi (Clock-In) dan otomatis tercatat Libur di laporan.</p>
+        </div>
+    </div>
+    @elseif(!$todayAttendance || !$todayAttendance->clock_in)
     <div class="mb-4 flex items-start gap-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 p-4">
         <span class="shrink-0 w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center">
             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
@@ -42,9 +57,6 @@
                     <span>Shift: {{ $todayAttendance->shift->name }} ({{ $todayAttendance->shift->start_time->format('H:i') }} - {{ $todayAttendance->shift->end_time->format('H:i') }})</span>
                     @if($todayAttendance->shift->is_longshift)
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700 border border-purple-200">Long Shift</span>
-                    @endif
-                    @if($todayAttendance->shift->is_holiday)
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Hari Libur</span>
                     @endif
                 </div>
             @endif
@@ -84,13 +96,7 @@
                         <select name="shift_id" required class="w-full rounded-xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-200">
                             <option value="">-- Pilih Shift Hari Ini --</option>
                             @foreach($shifts as $shift)
-                                @php
-                                    $tags = [];
-                                    if ($shift->is_longshift) $tags[] = 'Long Shift';
-                                    if ($shift->is_holiday) $tags[] = 'Hari Libur';
-                                    $tagStr = $tags ? ' [' . implode(', ', $tags) . ']' : '';
-                                @endphp
-                                <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->start_time->format('H:i') }} - {{ $shift->end_time->format('H:i') }}){{ $tagStr }}</option>
+                                <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->start_time->format('H:i') }} - {{ $shift->end_time->format('H:i') }}){{ $shift->is_longshift ? ' [Long Shift]' : '' }}</option>
                             @endforeach
                         </select>
                     </div>
