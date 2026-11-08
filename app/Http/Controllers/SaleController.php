@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Sale;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\SaleService;
 
@@ -50,7 +51,18 @@ class SaleController extends Controller
 
         $sale->load(['items.product', 'user']);
 
-        return view('sales.receipt', compact('sale'));
+        $storeSettings = [
+            'name' => Setting::get('store_name', 'TOKO MAKMUR'),
+            'tagline' => Setting::get('store_tagline', 'Sistem Kasir & Manajemen Ritel'),
+            'address' => Setting::get('store_address', 'Kaliboto, Kec. Bener, Kabupaten Purworejo, Jawa Tengah'),
+            'phone' => Setting::get('store_phone', '+62 821-3583-0272'),
+            'footer' => Setting::get('receipt_footer', "Terima kasih atas kunjungan Anda!\nBarang yang sudah dibeli\ntidak dapat ditukar/dikembalikan"),
+            'paper_width' => Setting::get('receipt_paper_width', '58mm'),
+            'show_logo' => (bool) Setting::get('receipt_show_logo', true),
+            'show_notes' => (bool) Setting::get('receipt_show_notes', true),
+        ];
+
+        return view('sales.receipt', compact('sale', 'storeSettings'));
     }
 
     public function pos()

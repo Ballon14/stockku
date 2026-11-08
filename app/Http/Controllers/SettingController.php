@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -133,5 +135,54 @@ class SettingController extends Controller
             DB::statement('SET FOREIGN_KEY_CHECKS = 1');
             return back()->with('error', 'Gagal memulihkan database. File mungkin korup atau format tidak sesuai. Error: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Tampilkan halaman pengaturan toko dan format struk kasir.
+     */
+    public function storeIndex()
+    {
+        $settings = [
+            'store_name' => Setting::get('store_name', 'TOKO MAKMUR'),
+            'store_tagline' => Setting::get('store_tagline', 'Sistem Kasir & Manajemen Ritel'),
+            'store_address' => Setting::get('store_address', 'Kaliboto, Kec. Bener, Kabupaten Purworejo, Jawa Tengah'),
+            'store_phone' => Setting::get('store_phone', '+62 821-3583-0272'),
+            'receipt_footer' => Setting::get('receipt_footer', "Terima kasih atas kunjungan Anda!\nBarang yang sudah dibeli\ntidak dapat ditukar/dikembalikan"),
+            'receipt_paper_width' => Setting::get('receipt_paper_width', '58mm'),
+            'receipt_show_logo' => (bool) Setting::get('receipt_show_logo', true),
+            'receipt_show_notes' => (bool) Setting::get('receipt_show_notes', true),
+        ];
+
+        return view('settings.store', compact('settings'));
+    }
+
+    /**
+     * Perbarui pengaturan identitas toko dan struk.
+     */
+    public function updateStore(Request $request)
+    {
+        $validated = $request->validate([
+            'store_name' => 'required|string|max:100',
+            'store_tagline' => 'nullable|string|max:150',
+            'store_address' => 'required|string|max:255',
+            'store_phone' => 'nullable|string|max:50',
+            'receipt_footer' => 'nullable|string|max:500',
+            'receipt_paper_width' => 'required|in:58mm,80mm',
+            'receipt_show_logo' => 'nullable|boolean',
+            'receipt_show_notes' => 'nullable|boolean',
+        ]);
+
+        Setting::set('store_name', $validated['store_name']);
+        Setting::set('store_tagline', $validated['store_tagline'] ?? '');
+        Setting::set('store_address', $validated['store_address']);
+        Setting::set('store_phone', $validated['store_phone'] ?? '');
+        Setting::set('receipt_footer', $validated['receipt_footer'] ?? '');
+        Setting::set('receipt_paper_width', $validated['receipt_paper_width']);
+        Setting::set('receipt_show_logo', $request->boolean('receipt_show_logo'));
+        Setting::set('receipt_show_notes', $request->boolean('receipt_show_notes'));
+
+        app(ActivityLogger::class)->log('setting.update_store', 'Memperbarui pengaturan identitas toko dan format struk.');
+
+        return redirect()->route('settings.store')->with('success', 'Pengaturan toko dan format struk kasir berhasil disimpan.');
     }
 }

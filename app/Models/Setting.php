@@ -29,7 +29,7 @@ class Setting extends Model
 
     public static function set(string $key, mixed $value): void
     {
-        $encoded = is_array($value) || is_object($value) ? json_encode($value) : (string) $value;
+        $encoded = is_array($value) || is_object($value) || is_bool($value) ? json_encode($value) : (string) $value;
         static::updateOrCreate(
             ['key' => $key],
             ['value' => $encoded]

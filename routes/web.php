@@ -81,6 +81,8 @@ Route::middleware(['auth', 'ensure-attended'])->group(function () {
         Route::get('/attendance/admin', [AttendanceController::class, 'adminIndex'])->name('attendance.admin');
 
         // Settings
+        Route::get('/settings/store', [\App\Http\Controllers\SettingController::class, 'storeIndex'])->name('settings.store');
+        Route::post('/settings/store', [\App\Http\Controllers\SettingController::class, 'updateStore'])->name('settings.store.update');
         Route::get('/settings/database', [\App\Http\Controllers\SettingController::class, 'databaseIndex'])->name('settings.database');
         Route::get('/settings/database/backup', [\App\Http\Controllers\SettingController::class, 'backupDatabase'])->name('settings.database.backup');
         Route::post('/settings/database/restore', [\App\Http\Controllers\SettingController::class, 'restoreDatabase'])->name('settings.database.restore');

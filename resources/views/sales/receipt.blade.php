@@ -2,11 +2,21 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Struk - {{ $sale->invoice_number }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Courier New', monospace; font-size: 12px; width: 100%; max-width: 300px; margin: 0 auto; padding: 10px; }
+        body { 
+            font-family: 'Courier New', Courier, monospace; 
+            font-size: {{ ($storeSettings['paper_width'] ?? '58mm') === '80mm' ? '12px' : '11px' }}; 
+            width: 100%; 
+            max-width: {{ ($storeSettings['paper_width'] ?? '58mm') === '80mm' ? '360px' : '280px' }}; 
+            margin: 0 auto; 
+            padding: 8px 10px; 
+            color: #000;
+            background: #fff;
+        }
         .center { text-align: center; }
         .right { text-align: right; }
         .bold { font-weight: bold; }
@@ -14,30 +24,52 @@
         .double-line { border-top: 2px double #000; margin: 5px 0; }
         table { width: 100%; border-collapse: collapse; }
         td { padding: 2px 0; vertical-align: top; }
-        .logo { font-size: 18px; font-weight: bold; margin-bottom: 5px; }
-        @media print { body { width: 80mm; } .no-print { display: none; } }
+        .logo { 
+            font-size: {{ ($storeSettings['paper_width'] ?? '58mm') === '80mm' ? '18px' : '16px' }}; 
+            font-weight: bold; 
+            margin-bottom: 2px; 
+            text-transform: uppercase;
+        }
+        @media print { 
+            body { 
+                width: {{ ($storeSettings['paper_width'] ?? '58mm') === '80mm' ? '80mm' : '58mm' }} !important; 
+                max-width: {{ ($storeSettings['paper_width'] ?? '58mm') === '80mm' ? '80mm' : '58mm' }} !important; 
+                padding: 0 !important; 
+                margin: 0 !important; 
+            } 
+            .no-print { display: none !important; } 
+        }
     </style>
 </head>
 <body>
     <div class="center">
-        @if(file_exists(public_path('logo.png')))
-        <div style="margin-bottom: 5px;">
-            <img src="{{ asset('logo.png') }}" style="max-height: 40px; filter: invert(1) grayscale(100%); object-fit: contain;">
+        @if(($storeSettings['show_logo'] ?? true) && file_exists(public_path('logo.png')))
+        <div style="margin-bottom: 4px;">
+            <img src="{{ asset('logo.png') }}" style="max-height: 38px; filter: invert(1) grayscale(100%); object-fit: contain;">
         </div>
         @endif
-        <div class="logo">TOKO MAKMUR</div>
-        <div style="font-size: 10px;">Kaliboto, Kec. Bener, Kabupaten Purworejo, Jawa Tengah</div>
-        <div style="font-size: 10px;">Telp/WA: +62 821-3583-0272</div>
+        <div class="logo">{{ $storeSettings['name'] ?? 'TOKO MAKMUR' }}</div>
+        @if(!empty($storeSettings['tagline']))
+        <div style="font-size: 9px; margin-bottom: 2px; text-transform: uppercase;">{{ $storeSettings['tagline'] }}</div>
+        @endif
+        <div style="font-size: 9.5px; line-height: 1.2;">{{ $storeSettings['address'] ?? 'Kaliboto, Kec. Bener, Kabupaten Purworejo, Jawa Tengah' }}</div>
+        @if(!empty($storeSettings['phone']))
+        <div style="font-size: 9.5px; margin-top: 2px;">Telp/WA: {{ $storeSettings['phone'] }}</div>
+        @endif
     </div>
+    
     <div class="double-line"></div>
+    
     <table>
-        <tr><td>No</td><td>: {{ $sale->invoice_number }}</td></tr>
+        <tr><td style="width: 45px;">No</td><td>: {{ $sale->invoice_number }}</td></tr>
         <tr><td>Tgl</td><td>: {{ $sale->created_at->format('d/m/Y H:i') }}</td></tr>
         <tr><td>Kasir</td><td>: {{ $sale->user->name }}</td></tr>
     </table>
+    
     <div class="line"></div>
+    
     @foreach($sale->items as $item)
-    <div>
+    <div style="margin-bottom: 3px;">
         <div class="bold">{{ $item->product->name }}</div>
         <table>
             <tr>
@@ -47,7 +79,9 @@
         </table>
     </div>
     @endforeach
+    
     <div class="line"></div>
+    
     <table>
         <tr><td>Subtotal</td><td class="right">Rp {{ number_format($sale->subtotal, 0, ',', '.') }}</td></tr>
         @if($sale->diskon > 0)
@@ -58,22 +92,24 @@
         <tr class="bold"><td>Kembalian</td><td class="right">Rp {{ number_format($sale->kembalian, 0, ',', '.') }}</td></tr>
         <tr><td>Metode</td><td class="right">{{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</td></tr>
     </table>
-    @if($sale->catatan)
+    
+    @if(($storeSettings['show_notes'] ?? true) && $sale->catatan)
     <div class="line"></div>
-    <div style="margin: 4px 0; font-size: 11px; word-break: break-word;">
+    <div style="margin: 4px 0; font-size: 10px; word-break: break-word;">
         <span class="bold">Catatan:</span><br>
         <span>{{ $sale->catatan }}</span>
     </div>
     @endif
+    
     <div class="double-line"></div>
-    <div class="center" style="font-size: 10px; margin-top: 10px;">
-        Terima kasih atas kunjungan Anda!<br>
-        Barang yang sudah dibeli<br>
-        tidak dapat ditukar/dikembalikan
+    
+    <div class="center" style="font-size: 9.5px; line-height: 1.3; margin-top: 8px;">
+        {!! nl2br(e($storeSettings['footer'] ?? "Terima kasih atas kunjungan Anda!\nBarang yang sudah dibeli\ntidak dapat ditukar/dikembalikan")) !!}
     </div>
-    <div class="no-print center" style="margin-top: 20px;">
-        <button onclick="window.print()" style="padding: 10px 30px; font-size: 14px; background: #4f46e5; color: white; border: none; border-radius: 8px; cursor: pointer;"><i class="fa-solid fa-print"></i> Print Struk</button>
-        <button onclick="window.close()" style="padding: 10px 30px; font-size: 14px; background: #6b7280; color: white; border: none; border-radius: 8px; cursor: pointer; margin-left: 10px;">Tutup</button>
+    
+    <div class="no-print center" style="margin-top: 20px; padding-bottom: 20px;">
+        <button onclick="window.print()" style="padding: 9px 24px; font-size: 13px; font-weight: bold; background: #4f46e5; color: white; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);"><i class="fa-solid fa-print"></i> Cetak Struk</button>
+        <button onclick="window.close()" style="padding: 9px 20px; font-size: 13px; background: #64748b; color: white; border: none; border-radius: 8px; cursor: pointer; margin-left: 8px;">Tutup</button>
     </div>
 </body>
 </html>
