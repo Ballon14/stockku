@@ -10,10 +10,12 @@ class Shift extends Model
         'name',
         'start_time',
         'end_time',
+        'is_longshift',
     ];
 
     protected $casts = [
         'start_time' => 'datetime:H:i',
         'end_time' => 'datetime:H:i',
+        'is_longshift' => 'boolean',
     ];
 }

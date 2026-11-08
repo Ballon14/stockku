@@ -33,9 +33,18 @@
 
         <div class="relative z-10">
             <h3 class="text-slate-500 font-medium mb-1">{{ now()->translatedFormat('l, d F Y') }}</h3>
-            <div id="live-clock" class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 tracking-tight font-mono mb-8">
+            <div id="live-clock" class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 tracking-tight font-mono mb-6">
                 {{ now()->format('H:i:s') }}
             </div>
+
+            @if($todayAttendance && $todayAttendance->shift)
+                <div class="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    <span>Shift: {{ $todayAttendance->shift->name }} ({{ $todayAttendance->shift->start_time->format('H:i') }} - {{ $todayAttendance->shift->end_time->format('H:i') }})</span>
+                    @if($todayAttendance->shift->is_longshift)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700 border border-purple-200">Long Shift</span>
+                    @endif
+                </div>
+            @endif
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                 <div class="bg-slate-50 rounded-2xl p-4">
@@ -72,7 +81,7 @@
                         <select name="shift_id" required class="w-full rounded-xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-200">
                             <option value="">-- Pilih Shift Hari Ini --</option>
                             @foreach($shifts as $shift)
-                                <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->start_time->format('H:i') }} - {{ $shift->end_time->format('H:i') }})</option>
+                                <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->start_time->format('H:i') }} - {{ $shift->end_time->format('H:i') }}){{ $shift->is_longshift ? ' [Long Shift]' : '' }}</option>
                             @endforeach
                         </select>
                     </div>

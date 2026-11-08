@@ -17,6 +17,7 @@
             <tr>
                 <th class="text-left py-3 px-4 font-semibold text-slate-600">#</th>
                 <th class="text-left py-3 px-4 font-semibold text-slate-600">Nama Shift</th>
+                <th class="text-center py-3 px-4 font-semibold text-slate-600">Tipe</th>
                 <th class="text-center py-3 px-4 font-semibold text-slate-600">Jam Masuk</th>
                 <th class="text-center py-3 px-4 font-semibold text-slate-600">Jam Keluar</th>
                 <th class="text-center py-3 px-4 font-semibold text-slate-600">Aksi</th>
@@ -27,6 +28,18 @@
             <tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                 <td class="py-3 px-4 text-slate-500">{{ $i + 1 }}</td>
                 <td class="py-3 px-4 font-medium text-slate-700">{{ $shift->name }}</td>
+                <td class="py-3 px-4 text-center">
+                    @if($shift->is_longshift)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 border border-purple-200 shadow-2xs">
+                            <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                            Long Shift
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                            Reguler
+                        </span>
+                    @endif
+                </td>
                 <td class="py-3 px-4 text-center font-mono text-slate-500">{{ $shift->start_time->format('H:i') }}</td>
                 <td class="py-3 px-4 text-center font-mono text-slate-500">{{ $shift->end_time->format('H:i') }}</td>
                 <td class="py-3 px-4 text-center">
@@ -44,7 +57,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="5" class="py-8 text-center text-slate-400">Belum ada shift.</td></tr>
+            <tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada shift.</td></tr>
             @endforelse
         </tbody>
     </table>

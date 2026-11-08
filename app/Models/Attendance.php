@@ -49,7 +49,12 @@ class Attendance extends Model
     public function getDurasiAttribute(): ?string
     {
         if ($this->clock_in && $this->clock_out) {
-            $diff = Carbon::parse($this->clock_in)->diff(Carbon::parse($this->clock_out));
+            $in = Carbon::parse($this->clock_in);
+            $out = Carbon::parse($this->clock_out);
+            if ($out->lt($in)) {
+                $out->addDay();
+            }
+            $diff = $in->diff($out);
 
             return $diff->format('%H jam %I menit');
         }

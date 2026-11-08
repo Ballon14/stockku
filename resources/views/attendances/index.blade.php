@@ -50,7 +50,12 @@
                     <span class="text-slate-500">In: <span class="{{ $att->clock_in ? 'text-slate-700' : 'text-slate-400' }}">{{ $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('H:i') : '-' }}</span></span>
                     <span class="text-slate-500">Out: <span class="{{ $att->clock_out ? 'text-slate-700' : 'text-slate-400' }}">{{ $att->clock_out ? \Carbon\Carbon::parse($att->clock_out)->format('H:i') : '-' }}</span></span>
                     @if($att->shift)
-                    <span class="px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 text-indigo-700">{{ $att->shift->name }}</span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold bg-indigo-50 text-indigo-700">
+                        {{ $att->shift->name }}
+                        @if($att->shift->is_longshift)
+                            <span class="px-1 rounded text-[10px] font-bold bg-purple-100 text-purple-700">Long</span>
+                        @endif
+                    </span>
                     @endif
                     @if($att->is_late)
                     <span class="px-2 py-0.5 rounded text-xs font-semibold bg-red-50 text-red-600">{{ $att->late_label }}</span>
@@ -81,7 +86,12 @@
                     <td class="py-3 px-4 font-medium text-slate-700">{{ $att->tanggal->translatedFormat('l, d F Y') }}</td>
                     <td class="py-3 px-4 text-center">
                         @if($att->shift)
-                            <span class="px-2 py-1 rounded text-xs font-semibold bg-indigo-50 text-indigo-700">{{ $att->shift->name }}</span>
+                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold bg-indigo-50 text-indigo-700">
+                                {{ $att->shift->name }}
+                                @if($att->shift->is_longshift)
+                                    <span class="px-1 rounded text-[10px] font-bold bg-purple-100 text-purple-700">Long</span>
+                                @endif
+                            </span>
                         @else
                             <span class="text-slate-400 text-xs">-</span>
                         @endif

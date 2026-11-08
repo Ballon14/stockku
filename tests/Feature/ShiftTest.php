@@ -101,4 +101,71 @@ class ShiftTest extends TestCase
             'status' => 'hadir',
         ]);
     }
+
+    public function test_admin_can_create_longshift()
+    {
+        $admin = $this->createAdminUser();
+
+        $this->actingAs($admin)
+            ->post(route('shifts.store'), [
+                'name' => 'Shift Full Day',
+                'start_time' => '08:00',
+                'end_time' => '22:00',
+                'is_longshift' => '1',
+            ])->assertRedirect(route('shifts.index'));
+
+        $this->assertDatabaseHas('shifts', [
+            'name' => 'Shift Full Day',
+            'is_longshift' => 1,
+        ]);
+    }
+
+    public function test_admin_can_update_shift_to_longshift()
+    {
+        $admin = $this->createAdminUser();
+
+        $shift = Shift::create([
+            'name' => 'Shift Normal',
+            'start_time' => '08:00',
+            'end_time' => '16:00',
+            'is_longshift' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('shifts.update', $shift), [
+                'name' => 'Shift Normal Jadi Long',
+                'start_time' => '08:00',
+                'end_time' => '22:00',
+                'is_longshift' => '1',
+            ])->assertRedirect(route('shifts.index'));
+
+        $shift->refresh();
+        $this->assertSame('Shift Normal Jadi Long', $shift->name);
+        $this->assertTrue($shift->is_longshift);
+    }
+
+    public function test_clock_in_with_longshift_records_correctly()
+    {
+        $user = $this->createEmployeeUser();
+
+        $shift = Shift::create([
+            'name' => 'Long Shift Akhir Pekan',
+            'start_time' => '09:00',
+            'end_time' => '23:00',
+            'is_longshift' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('attendance.clock-in'), ['shift_id' => $shift->id])
+            ->assertRedirect(route('attendance.clock'));
+
+        $this->assertDatabaseHas('attendances', [
+            'employee_id' => $user->employee->id,
+            'shift_id' => $shift->id,
+            'status' => 'hadir',
+        ]);
+
+        $attendance = \App\Models\Attendance::where('employee_id', $user->employee->id)->first();
+        $this->assertTrue($attendance->shift->is_longshift);
+    }
 }
