@@ -35,6 +35,13 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
+        if ($request->user()->employee) {
+            $request->user()->employee->update([
+                'nama' => $request->user()->name,
+                'email' => $request->user()->email,
+            ]);
+        }
+
         app(ActivityLogger::class)->log('profile.update', 'Profil diperbarui.');
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
