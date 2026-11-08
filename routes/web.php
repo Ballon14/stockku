@@ -67,6 +67,8 @@ Route::middleware(['auth', 'ensure-attended'])->group(function () {
 
         // Stock
         Route::get('/stock', [StockController::class, 'index'])->name('stock.index');
+        Route::get('/stock/export/pdf', [StockController::class, 'exportPdf'])->name('stock.export.pdf');
+        Route::get('/stock/export/csv', [StockController::class, 'exportCsv'])->name('stock.export.csv');
         Route::post('/stock/adjust', [StockController::class, 'adjust'])->name('stock.adjust');
 
         // Sale Returns

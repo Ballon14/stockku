@@ -62,19 +62,41 @@ class StockService
         });
     }
 
-    public function getMovements(int $productId, $startDate = null, $endDate = null, int $perPage = 10)
-    {
-        $query = StockMovement::where('product_id', $productId)
-            ->with('user')
-            ->orderBy('created_at', 'desc');
+    public function getMovements(
+        ?int $productId = null,
+        $startDate = null,
+        $endDate = null,
+        int|bool $paginate = 15,
+        ?int $categoryId = null,
+        ?string $type = null
+    ) {
+        $query = StockMovement::with(['product.category', 'user'])
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc');
+
+        if ($productId) {
+            $query->where('product_id', $productId);
+        } elseif ($categoryId) {
+            $query->whereHas('product', function ($q) use ($categoryId) {
+                $q->where('category_id', $categoryId);
+            });
+        }
 
         if ($startDate) {
-            $query->where('created_at', '>=', $startDate);
+            $query->where('created_at', '>=', Carbon::parse($startDate)->startOfDay());
         }
         if ($endDate) {
-            $query->where('created_at', '<', Carbon::parse($endDate)->addDay());
+            $query->where('created_at', '<=', Carbon::parse($endDate)->endOfDay());
         }
 
-        return $query->paginate($perPage);
+        if ($type) {
+            $query->where('type', $type);
+        }
+
+        if ($paginate === false) {
+            return $query->get();
+        }
+
+        return $query->paginate((int) $paginate);
     }
 }
