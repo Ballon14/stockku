@@ -17,11 +17,23 @@
         </a>
     </div>
 </x-slot>
-<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-    <!-- Mobile: card list -->
-    <div class="md:hidden divide-y divide-slate-100">
-        @forelse($employees as $i => $emp)
-        <div class="p-4">
+<div x-data="{ search: '' }">
+    <!-- Realtime Search Bar -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-6">
+        <div class="relative max-w-md">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" x-model="search" placeholder="Cari nama, jabatan, kontak karyawan..." class="w-full pl-10 pr-9 py-2 rounded-xl border border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all bg-white placeholder-slate-400">
+            <button type="button" x-show="search.length > 0" @click="search = ''" x-cloak class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5" title="Hapus pencarian">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <!-- Mobile: card list -->
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse($employees as $i => $emp)
+            <div class="p-4" x-show="!search || '{{ strtolower(addslashes($emp->nama . ' ' . $emp->jabatan . ' ' . ($emp->no_kontak ?? '') . ' ' . ($emp->user->email ?? '')) ) }}'.includes(search.toLowerCase().trim())">
             <div class="flex items-start justify-between gap-3 mb-2">
                 <div class="min-w-0">
                     <p class="font-medium text-slate-700 truncate">{{ $emp->nama }}</p>
@@ -69,7 +81,7 @@
             </tr></thead>
             <tbody>
                 @forelse($employees as $i => $emp)
-                <tr class="border-b border-slate-50 hover:bg-slate-50/50">
+                <tr class="border-b border-slate-50 hover:bg-slate-50/50" x-show="!search || '{{ strtolower(addslashes($emp->nama . ' ' . $emp->jabatan . ' ' . ($emp->no_kontak ?? '') . ' ' . ($emp->user->email ?? '')) ) }}'.includes(search.toLowerCase().trim())">
                     <td class="py-3 px-4 text-slate-500">{{ $employees->firstItem() + $i }}</td>
                     <td class="py-3 px-4 font-medium text-slate-700">{{ $emp->nama }}</td>
                     <td class="py-3 px-4 text-slate-600">{{ $emp->jabatan }}</td>
@@ -103,5 +115,6 @@
         </table>
     </div>
     <div class="px-4 py-3 border-t border-slate-100">{{ $employees->links() }}</div>
+    </div>
 </div>
 </x-app-layout>

@@ -30,16 +30,16 @@
     <form method="GET" class="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 items-end">
         <div class="col-span-1">
             <label class="text-xs font-medium text-slate-500">Dari</label>
-            <input type="date" name="start_date" value="{{ $startDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
+            <input type="date" name="start_date" value="{{ $startDate }}" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
         </div>
         <div class="col-span-1">
             <label class="text-xs font-medium text-slate-500">Sampai</label>
-            <input type="date" name="end_date" value="{{ $endDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
+            <input type="date" name="end_date" value="{{ $endDate }}" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
         </div>
         @if(auth()->user()->hasRole(['admin']))
         <div class="col-span-2 sm:w-48">
             <label class="text-xs font-medium text-slate-500">Kasir</label>
-            <select name="user_id" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
+            <select name="user_id" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
                 <option value="">Semua Kasir</option>
                 @foreach($cashiers as $c)
                 <option value="{{ $c->id }}" {{ $userId == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
@@ -49,7 +49,7 @@
         @endif
         <div class="col-span-2 sm:flex-1 sm:min-w-[200px]">
             <label class="text-xs font-medium text-slate-500">Produk</label>
-            <select name="product_id" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
+            <select name="product_id" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
                 <option value="">Semua Produk</option>
                 @foreach($products as $p)
                 <option value="{{ $p->id }}" {{ $productId == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>

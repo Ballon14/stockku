@@ -266,6 +266,16 @@ class StockController extends Controller
 
         $categories = Category::where('is_active', true)->orderBy('name')->get();
 
+        if ($request->ajax()) {
+            return view('stock._monitor_table', compact(
+                'products',
+                'categories',
+                'categoryId',
+                'status',
+                'q'
+            ));
+        }
+
         return view('stock.monitor', compact(
             'products',
             'categories',

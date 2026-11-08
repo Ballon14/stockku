@@ -24,7 +24,7 @@
     <form method="GET" class="flex flex-wrap gap-3 items-end">
         <div class="flex-1 min-w-[250px]">
             <label class="text-xs font-medium text-slate-500">Pilih Produk</label>
-            <select name="product_id" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
+            <select name="product_id" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
                 <option value="">-- Semua Produk --</option>
                 @foreach($products as $p)
                 <option value="{{ $p->id }}" {{ $productId == $p->id ? 'selected' : '' }}>{{ $p->sku }} - {{ $p->name }}</option>
@@ -33,13 +33,13 @@
         </div>
         <div>
             <label class="text-xs font-medium text-slate-500">Dari</label>
-            <input type="date" name="start_date" value="{{ $startDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm">
+            <input type="date" name="start_date" value="{{ $startDate }}" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm">
         </div>
         <div>
             <label class="text-xs font-medium text-slate-500">Sampai</label>
-            <input type="date" name="end_date" value="{{ $endDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm">
+            <input type="date" name="end_date" value="{{ $endDate }}" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm">
         </div>
-        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium">Tampilkan</button>
+        <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-colors">Tampilkan</button>
     </form>
 </div>
 

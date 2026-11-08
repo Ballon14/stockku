@@ -130,7 +130,7 @@
 
             <div>
                 <label class="text-xs font-medium text-slate-500">Supplier</label>
-                <select name="supplier_id" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
+                <select name="supplier_id" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
                     <option value="">Semua Supplier</option>
                     @foreach($suppliers as $s)
                     <option value="{{ $s->id }}" {{ $supplierId == $s->id ? 'selected' : '' }}>{{ $s->name }}</option>
@@ -140,13 +140,13 @@
 
             <div>
                 <label class="text-xs font-medium text-slate-500">Tanggal Mulai</label>
-                <input type="date" name="start_date" value="{{ $startDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm">
+                <input type="date" name="start_date" value="{{ $startDate }}" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm">
             </div>
 
             <div class="flex gap-2">
                 <div class="flex-1">
                     <label class="text-xs font-medium text-slate-500">Tanggal Sampai</label>
-                    <input type="date" name="end_date" value="{{ $endDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm">
+                    <input type="date" name="end_date" value="{{ $endDate }}" @change="this.form.submit()" class="w-full mt-1 rounded-xl border-slate-200 text-sm">
                 </div>
                 <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-semibold transition-all shrink-0">
                     Filter

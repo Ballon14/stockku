@@ -47,9 +47,17 @@
                     this.selectedProduct = '';
                 }
             }
+            this.$nextTick(() => {
+                this.$refs.filterForm?.submit();
+            });
+        },
+        onProductChange() {
+            this.$nextTick(() => {
+                this.$refs.filterForm?.submit();
+            });
         }
     }">
-    <form method="GET" action="{{ route('stock.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+    <form x-ref="filterForm" method="GET" action="{{ route('stock.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
         <!-- Filter Kategori -->
         <div class="lg:col-span-1">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
@@ -64,7 +72,7 @@
         <!-- Filter Produk -->
         <div class="lg:col-span-2">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Produk</label>
-            <select name="product_id" x-model="selectedProduct" class="w-full rounded-xl border-slate-200 text-xs sm:text-sm focus:border-indigo-500 focus:ring-indigo-200">
+            <select name="product_id" x-model="selectedProduct" @change="onProductChange()" class="w-full rounded-xl border-slate-200 text-xs sm:text-sm focus:border-indigo-500 focus:ring-indigo-200">
                 <option value="">-- Semua Produk --</option>
                 <template x-for="p in filteredProducts" :key="p.id">
                     <option :value="p.id" :selected="selectedProduct === p.id" x-text="`${p.sku} - ${p.name}`"></option>
@@ -75,7 +83,7 @@
         <!-- Filter Tipe Mutasi -->
         <div class="lg:col-span-1">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Mutasi</label>
-            <select name="type" class="w-full rounded-xl border-slate-200 text-xs sm:text-sm focus:border-indigo-500 focus:ring-indigo-200">
+            <select name="type" @change="$refs.filterForm?.submit()" class="w-full rounded-xl border-slate-200 text-xs sm:text-sm focus:border-indigo-500 focus:ring-indigo-200">
                 <option value="">Semua Tipe</option>
                 <option value="in" {{ $type === 'in' ? 'selected' : '' }}>Masuk</option>
                 <option value="out" {{ $type === 'out' ? 'selected' : '' }}>Keluar</option>

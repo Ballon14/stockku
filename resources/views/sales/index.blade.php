@@ -17,21 +17,46 @@
         </a>
     </div>
 </x-slot>
-<div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-6">
-    <form method="GET" class="flex flex-wrap gap-3 items-end">
-        <div><label class="text-xs font-medium text-slate-500">Dari</label><input type="date" name="start_date" value="{{ $startDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm"></div>
-        <div><label class="text-xs font-medium text-slate-500">Sampai</label><input type="date" name="end_date" value="{{ $endDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm"></div>
+<div x-data="{ search: '' }">
+<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-6">
+    <form method="GET" class="flex flex-wrap gap-4 items-end">
+        <div>
+            <label class="text-xs font-medium text-slate-500 block mb-1">Dari</label>
+            <input type="date" name="start_date" value="{{ $startDate }}" @change="this.form.submit()" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+        </div>
+        <div>
+            <label class="text-xs font-medium text-slate-500 block mb-1">Sampai</label>
+            <input type="date" name="end_date" value="{{ $endDate }}" @change="this.form.submit()" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+        </div>
         @if(auth()->user()->hasRole('admin'))
-        <div><label class="text-xs font-medium text-slate-500">Kasir</label><select name="user_id" class="w-full mt-1 rounded-xl border-slate-200 text-sm"><option value="">Semua</option>@foreach($cashiers as $c)<option value="{{ $c->id }}" {{ $userId == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>@endforeach</select></div>
+        <div>
+            <label class="text-xs font-medium text-slate-500 block mb-1">Kasir</label>
+            <select name="user_id" @change="this.form.submit()" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                <option value="">Semua Kasir</option>
+                @foreach($cashiers as $c)
+                <option value="{{ $c->id }}" {{ $userId == $c->id ? 'selected' : '' }}>{{ $c->name }}</option>
+                @endforeach
+            </select>
+        </div>
         @endif
-        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium">Filter</button>
+        <div class="relative flex-1 min-w-[200px]">
+            <label class="text-xs font-medium text-slate-500 block mb-1">Cari Real-time</label>
+            <div class="relative">
+                <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" x-model="search" placeholder="No. invoice, catatan..." class="w-full pl-10 pr-9 py-2 rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all bg-white placeholder-slate-400">
+                <button type="button" x-show="search.length > 0" @click="search = ''" x-cloak class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5" title="Hapus pencarian">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+        <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-colors">Terapkan</button>
     </form>
 </div>
 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
     <!-- Mobile: card list -->
     <div class="md:hidden divide-y divide-slate-100">
         @forelse($sales as $sale)
-        <div class="p-4">
+        <div class="p-4" x-show="!search || '{{ strtolower(addslashes($sale->invoice_number . ' ' . $sale->user->name . ' ' . ($sale->catatan ?? '') . ' ' . $sale->payment_method)) }}'.includes(search.toLowerCase().trim())">
             <div class="flex items-start justify-between gap-3 mb-2">
                 <div class="min-w-0">
                     <p class="font-mono text-xs font-medium text-indigo-600">{{ $sale->invoice_number }}</p>
@@ -76,7 +101,7 @@
             </tr></thead>
             <tbody>
                 @forelse($sales as $sale)
-                <tr class="border-b border-slate-50 hover:bg-slate-50/50">
+                <tr class="border-b border-slate-50 hover:bg-slate-50/50" x-show="!search || '{{ strtolower(addslashes($sale->invoice_number . ' ' . $sale->user->name . ' ' . ($sale->catatan ?? '') . ' ' . $sale->payment_method)) }}'.includes(search.toLowerCase().trim())">
                     <td class="py-3 px-4">
                         <span class="font-mono text-xs font-medium text-indigo-600 block">{{ $sale->invoice_number }}</span>
                         @if($sale->catatan)
@@ -105,5 +130,6 @@
         </table>
     </div>
     <div class="px-4 py-3 border-t border-slate-100">{{ $sales->appends(request()->query())->links() }}</div>
+</div>
 </div>
 </x-app-layout>
