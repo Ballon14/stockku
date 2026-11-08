@@ -124,7 +124,59 @@
             </span>
         </div>
 
-        <div class="overflow-x-auto">
+        <!-- Mobile: Card List (< md) -->
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse($holidays as $h)
+            @php
+                $isToday = $h->date->isToday();
+                $isPast = $h->date->isPast() && !$isToday;
+            @endphp
+            <div class="p-4 space-y-2 hover:bg-slate-50/50 transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-mono font-bold text-slate-800 text-sm">{{ $h->date->format('d/m/Y') }}</span>
+                        <span class="text-xs text-slate-500 font-medium">({{ $h->date->translatedFormat('l') }})</span>
+                    </div>
+                    @if($isToday)
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 shadow-2xs shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
+                            Hari Ini
+                        </span>
+                    @elseif($isPast)
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500 shrink-0">
+                            Sudah Lewat
+                        </span>
+                    @else
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                            Mendatang
+                        </span>
+                    @endif
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <p class="font-medium text-slate-800 text-sm">{{ $h->name }}</p>
+                    <form method="POST" action="{{ route('holidays.destroy', $h) }}" onsubmit="return confirmForm(this, 'Yakin ingin menghapus hari libur {{ $h->name }} ({{ $h->date->format('d/m/Y') }})?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Hapus">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @empty
+            <div class="py-12 text-center text-slate-400">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <p class="font-medium text-slate-600">Belum ada tanggal libur khusus</p>
+                <p class="text-xs text-slate-400 mt-0.5">Tambahkan tanggal libur nasional atau khusus menggunakan formulir di atas.</p>
+            </div>
+            @endforelse
+        </div>
+
+        <!-- Desktop: Table (>= md) -->
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-sm">
                 <thead class="bg-slate-50/70 border-b border-slate-100 text-xs font-semibold text-slate-600 uppercase tracking-wider">
                     <tr>
