@@ -1,15 +1,23 @@
 <x-app-layout>
 @section('title', 'Laporan Penjualan')
 <x-slot name="header">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Laporan Penjualan</h2>
-        <form method="GET" action="{{ route('reports.sales') }}" target="_blank">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </span>
+                Laporan Penjualan
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">Laporan rekap penjualan kasir, omzet kotor, diskon, dan metode pembayaran.</p>
+        </div>
+        <form method="GET" action="{{ route('reports.sales') }}" target="_blank" class="self-start sm:self-auto">
             <input type="hidden" name="start_date" value="{{ $startDate }}">
             <input type="hidden" name="end_date" value="{{ $endDate }}">
             <input type="hidden" name="user_id" value="{{ $userId }}">
             <input type="hidden" name="product_id" value="{{ $productId }}">
             <input type="hidden" name="export" value="pdf">
-            <button type="submit" class="inline-flex items-center gap-2 px-3 py-2 sm:px-4 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-lg shadow-red-500/30 hover:shadow-red-500/50 transition-all">
+            <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-rose-500/20 hover:shadow-rose-500/30 transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 Export PDF
             </button>

@@ -1,10 +1,18 @@
 <x-app-layout>
 @section('title', 'Pengajuan Izin/Cuti')
 <x-slot name="header">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-2xl font-bold text-slate-800">Pengajuan Izin / Cuti</h2>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </span>
+                Pengajuan Izin &amp; Cuti
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">Kelola permohonan izin tidak masuk, cuti tahunan, sakit, dan persetujuan manager/admin.</p>
+        </div>
         @if(!auth()->user()->hasRole(['admin']))
-        <a href="{{ route('leave-requests.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all">
+        <a href="{{ route('leave-requests.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all self-start sm:self-auto">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
             Buat Pengajuan Baru
         </a>
@@ -27,7 +35,7 @@
                 </div>
                 <span class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold
                     {{ $req->status === 'approved' ? 'bg-emerald-100 text-emerald-700' :
-                       ($req->status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700') }}">
+                       ($req->status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700') }}">
                     {{ $req->status_label }}
                 </span>
             </div>
@@ -77,7 +85,7 @@
                     <td class="py-3 px-4 text-center">
                         <span class="px-3 py-1 rounded-full text-xs font-semibold
                             {{ $req->status === 'approved' ? 'bg-emerald-100 text-emerald-700' :
-                               ($req->status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700') }}">
+                               ($req->status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700') }}">
                             {{ $req->status_label }}
                         </span>
                     </td>

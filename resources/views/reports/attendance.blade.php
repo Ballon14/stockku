@@ -1,14 +1,22 @@
 <x-app-layout>
 @section('title', 'Laporan Absensi')
 <x-slot name="header">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-2xl font-bold text-slate-800">Laporan Absensi Karyawan</h2>
-        <form method="GET" action="{{ route('reports.attendance') }}" target="_blank">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                </span>
+                Laporan Absensi Karyawan
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">Rekapitulasi kehadiran, sakit, izin, cuti, libur, dan persentase kehadiran per staf.</p>
+        </div>
+        <form method="GET" action="{{ route('reports.attendance') }}" target="_blank" class="self-start sm:self-auto">
             <input type="hidden" name="start_date" value="{{ $startDate }}">
             <input type="hidden" name="end_date" value="{{ $endDate }}">
             <input type="hidden" name="employee_id" value="{{ $employeeId }}">
             <input type="hidden" name="export" value="pdf">
-            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-red-500/30 hover:shadow-red-500/50 transition-all">
+            <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-rose-500/20 hover:shadow-rose-500/30 transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 Export PDF
             </button>
@@ -51,9 +59,9 @@
                     <p class="text-xs text-slate-400 mt-0.5">{{ $row['employee_jabatan'] }}</p>
                 </div>
                 <div class="text-right shrink-0">
-                    <p class="text-xs font-semibold {{ $row['attendance_percentage'] >= 80 ? 'text-emerald-700' : ($row['attendance_percentage'] >= 60 ? 'text-amber-700' : 'text-red-700') }}">{{ $row['attendance_percentage'] }}%</p>
+                    <p class="text-xs font-semibold {{ $row['attendance_percentage'] >= 80 ? 'text-emerald-700' : ($row['attendance_percentage'] >= 60 ? 'text-amber-700' : 'text-rose-700') }}">{{ $row['attendance_percentage'] }}%</p>
                     <div class="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1 ml-auto">
-                        <div class="h-full {{ $row['attendance_percentage'] >= 80 ? 'bg-emerald-500' : ($row['attendance_percentage'] >= 60 ? 'bg-amber-500' : 'bg-red-500') }}" style="width: {{ $row['attendance_percentage'] }}%"></div>
+                        <div class="h-full {{ $row['attendance_percentage'] >= 80 ? 'bg-emerald-500' : ($row['attendance_percentage'] >= 60 ? 'bg-amber-500' : 'bg-rose-500') }}" style="width: {{ $row['attendance_percentage'] }}%"></div>
                     </div>
                 </div>
             </div>
@@ -65,7 +73,7 @@
                     <span class="text-amber-500">Sakit {{ $row['sakit'] }}</span>
                     <span class="text-indigo-500">Izin {{ $row['izin'] }}</span>
                     <span class="text-purple-500">Cuti {{ $row['cuti'] }}</span>
-                    <span class="font-bold text-red-500">Alpha {{ $row['alpha'] }}</span>
+                    <span class="font-bold text-rose-600">Alpha {{ $row['alpha'] }}</span>
                 </div>
                 <a href="{{ route('reports.attendance.detail', ['employee' => $row['employee_id'], 'start_date' => $startDate, 'end_date' => $endDate]) }}" class="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold transition-colors">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
@@ -107,13 +115,13 @@
                     <td class="py-3 px-4 text-center text-amber-500">{{ $row['sakit'] }}</td>
                     <td class="py-3 px-4 text-center text-indigo-500">{{ $row['izin'] }}</td>
                     <td class="py-3 px-4 text-center text-purple-500">{{ $row['cuti'] }}</td>
-                    <td class="py-3 px-4 text-center font-bold text-red-500">{{ $row['alpha'] }}</td>
+                    <td class="py-3 px-4 text-center font-bold text-rose-600">{{ $row['alpha'] }}</td>
                     <td class="py-3 px-4 text-center">
                         <div class="flex items-center justify-center gap-2">
                             <div class="w-16 h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full {{ $row['attendance_percentage'] >= 80 ? 'bg-emerald-500' : ($row['attendance_percentage'] >= 60 ? 'bg-amber-500' : 'bg-red-500') }}" style="width: {{ $row['attendance_percentage'] }}%"></div>
+                                <div class="h-full {{ $row['attendance_percentage'] >= 80 ? 'bg-emerald-500' : ($row['attendance_percentage'] >= 60 ? 'bg-amber-500' : 'bg-rose-500') }}" style="width: {{ $row['attendance_percentage'] }}%"></div>
                             </div>
-                            <span class="text-xs font-semibold {{ $row['attendance_percentage'] >= 80 ? 'text-emerald-700' : ($row['attendance_percentage'] >= 60 ? 'text-amber-700' : 'text-red-700') }}">{{ $row['attendance_percentage'] }}%</span>
+                            <span class="text-xs font-semibold {{ $row['attendance_percentage'] >= 80 ? 'text-emerald-700' : ($row['attendance_percentage'] >= 60 ? 'text-amber-700' : 'text-rose-700') }}">{{ $row['attendance_percentage'] }}%</span>
                         </div>
                     </td>
                     <td class="py-3 px-4 text-center">

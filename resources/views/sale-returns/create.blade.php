@@ -1,7 +1,18 @@
 <x-app-layout>
 @section('title', 'Proses Retur')
 <x-slot name="header">
-    <h2 class="text-2xl font-bold text-slate-800">Proses Retur: {{ $sale->invoice_number }}</h2>
+    <div class="flex items-center gap-3">
+        <a href="{{ route('sales.show', $sale) }}" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 transition-colors shadow-sm" title="Kembali ke Penjualan">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        </a>
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-600 text-white flex items-center justify-center shadow-md shadow-rose-500/20 text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/></svg>
+        </span>
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Proses Retur Penjualan</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Invoice: <span class="font-mono font-semibold text-indigo-600">{{ $sale->invoice_number }}</span> · Pelanggan: <span class="font-semibold text-slate-700">{{ $sale->customer_name ?: 'Pelanggan Umum' }}</span></p>
+        </div>
+    </div>
 </x-slot>
 
 <div class="max-w-4xl" x-data="returnForm()">
@@ -23,9 +34,9 @@
             @csrf
             
             <div class="mb-6">
-                <label class="block text-sm font-medium text-slate-700 mb-1">Alasan Retur <span class="text-red-500">*</span></label>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Alasan Retur <span class="text-rose-500">*</span></label>
                 <textarea name="alasan" rows="2" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200" required placeholder="Contoh: Barang cacat, expired, dll">{{ old('alasan') }}</textarea>
-                @error('alasan') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                @error('alasan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <h3 class="text-lg font-semibold text-slate-800 mb-3">Pilih Item untuk Diretur</h3>
@@ -103,7 +114,7 @@
                 </div>
             </template>
             
-            @error('items') <p class="text-sm font-semibold text-red-500 mb-4">{{ $message }}</p> @enderror
+            @error('items') <p class="text-sm font-semibold text-rose-500 mb-4">{{ $message }}</p> @enderror
 
             <div class="flex gap-3">
                 <a href="{{ route('sales.index') }}" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-200">Batal</a>

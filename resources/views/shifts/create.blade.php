@@ -2,10 +2,16 @@
 @section('title', 'Tambah Shift')
 <x-slot name="header">
     <div class="flex items-center gap-3">
-        <a href="{{ route('shifts.index') }}" class="p-2 -ml-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <a href="{{ route('shifts.index') }}" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 transition-colors shadow-sm" title="Kembali">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </a>
-        <h2 class="text-2xl font-bold text-slate-800">Tambah Shift</h2>
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Tambah Shift</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Konfigurasi jadwal kerja dan jam operasional baru</p>
+        </div>
     </div>
 </x-slot>
 
@@ -16,7 +22,7 @@
             <div>
                 <label class="block text-sm font-medium text-slate-700">Nama Shift</label>
                 <input type="text" name="name" value="{{ old('name') }}" required autofocus class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-200">
-                @error('name') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                @error('name') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
             </div>
             
             <div class="grid grid-cols-2 gap-4">
@@ -24,14 +30,14 @@
                     <label class="block text-sm font-medium text-slate-700">Jam Masuk (Start Time)</label>
                     <input type="text" name="start_time" value="{{ old('start_time') }}" required placeholder="08:00" pattern="^([01]?\d|2[0-3]):[0-5]\d$" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-200">
                     <p class="mt-1 text-xs text-slate-400">Format: HH:MM (24 jam), contoh: 08:00</p>
-                    @error('start_time') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    @error('start_time') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
                 
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Jam Keluar (End Time)</label>
                     <input type="text" name="end_time" value="{{ old('end_time') }}" required placeholder="17:00" pattern="^([01]?\d|2[0-3]):[0-5]\d$" class="mt-1 block w-full rounded-xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-200">
                     <p class="mt-1 text-xs text-slate-400">Format: HH:MM (24 jam), contoh: 17:00</p>
-                    @error('end_time') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    @error('end_time') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
             </div>
 

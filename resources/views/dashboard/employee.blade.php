@@ -23,7 +23,7 @@
                 </div>
                 <span class="px-3 py-1 rounded-full text-xs font-semibold
                     {{ $att->status === 'hadir' ? 'bg-emerald-100 text-emerald-700' :
-                       ($att->status === 'alpha' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700') }}">
+                       ($att->status === 'alpha' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700') }}">
                     {{ $att->status_label }}
                 </span>
             </div>

@@ -70,7 +70,7 @@
                     <form method="POST" action="{{ route('products.destroy', $product) }}"
                         onsubmit="return confirmForm(this, 'Yakin hapus produk ini?')">
                         @csrf @method('DELETE')
-                        <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                        <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
                             title="Hapus"><svg
                                 class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -210,7 +210,7 @@
                                 onsubmit="return confirmForm(this, 'Yakin hapus produk ini?')">
                                 @csrf @method('DELETE')
                                 <button type="submit"
-                                    class="p-1.5 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
                                     title="Hapus">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">

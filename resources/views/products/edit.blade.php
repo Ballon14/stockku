@@ -1,23 +1,36 @@
 <x-app-layout>
 @section('title', 'Edit Produk')
-<x-slot name="header"><h2 class="text-2xl font-bold text-slate-800">Edit Produk</h2></x-slot>
+<x-slot name="header">
+    <div class="flex items-center gap-3">
+        <a href="{{ route('products.index') }}" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 transition-colors shadow-sm" title="Kembali">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        </a>
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        </span>
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Edit Produk</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Perbarui rincian harga, SKU, barcode, dan data {{ $product->name }}</p>
+        </div>
+    </div>
+</x-slot>
 <div class="max-w-2xl">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
         <form method="POST" action="{{ route('products.update', $product) }}">
             @csrf @method('PUT')
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama Produk <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama Produk <span class="text-rose-500">*</span></label>
                     <input type="text" name="name" value="{{ old('name', $product->name) }}" class="w-full rounded-xl border-slate-200 text-sm" required>
-                    @error('name') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('name') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">SKU <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">SKU <span class="text-rose-500">*</span></label>
                     <input type="text" name="sku" value="{{ old('sku', $product->sku) }}" class="w-full rounded-xl border-slate-200 text-sm" required>
-                    @error('sku') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('sku') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Kategori <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kategori <span class="text-rose-500">*</span></label>
                     <select name="category_id" class="w-full rounded-xl border-slate-200 text-sm" required>
                         @foreach($categories as $cat)
                         <option value="{{ $cat->id }}" {{ old('category_id', $product->category_id) == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>

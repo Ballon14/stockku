@@ -44,9 +44,9 @@
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Tanggal Retur <span class="text-red-500">*</span></label>
+                    <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Tanggal Retur <span class="text-rose-500">*</span></label>
                     <input type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" required class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
-                    @error('tanggal') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('tanggal') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Supplier Tujuan</label>
@@ -54,9 +54,9 @@
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Alasan Retur ke Supplier <span class="text-red-500">*</span></label>
+                <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Alasan Retur ke Supplier <span class="text-rose-500">*</span></label>
                 <textarea name="alasan" rows="3" required placeholder="Contoh: Barang cacat dari pabrik, kemasan rusak, masa kedaluwarsa terlalu dekat..." class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">{{ old('alasan') }}</textarea>
-                @error('alasan') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                @error('alasan') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
         </div>
 
@@ -118,7 +118,7 @@
                                 <p class="text-xs text-slate-400 font-mono mt-0.5">{{ $item->product->sku }}</p>
                                 @endif
                                 @if(! $canReturn)
-                                    <span class="inline-block mt-1 text-[11px] font-semibold text-red-500 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">
+                                    <span class="inline-block mt-1 text-[11px] font-semibold text-rose-500 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
                                         {{ $sisaBeli <= 0 ? 'Sudah habis diretur' : 'Stok toko 0 (tidak dapat diretur)' }}
                                     </span>
                                 @endif
@@ -133,7 +133,7 @@
                                 <span class="font-semibold {{ $sisaBeli > 0 ? 'text-indigo-600' : 'text-slate-400' }}">{{ $sisaBeli }}</span>
                             </td>
                             <td class="py-3.5 px-3 text-center">
-                                <span class="font-semibold {{ $stokToko > 0 ? 'text-emerald-600' : 'text-red-500' }}">{{ $stokToko }}</span>
+                                <span class="font-semibold {{ $stokToko > 0 ? 'text-emerald-600' : 'text-rose-500' }}">{{ $stokToko }}</span>
                             </td>
                             <td class="py-3.5 px-4">
                                 @if($canReturn)

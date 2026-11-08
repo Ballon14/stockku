@@ -1,6 +1,22 @@
 <x-app-layout>
 @section('title', 'Riwayat Penjualan')
-<x-slot name="header"><h2 class="text-2xl font-bold text-slate-800">Riwayat Penjualan</h2></x-slot>
+<x-slot name="header">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+                </span>
+                Riwayat Penjualan
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">Daftar transaksi penjualan kasir, cetak ulang struk, dan pencatatan retur transaksi.</p>
+        </div>
+        <a href="{{ route('pos') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all self-start sm:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+            Buka Kasir (POS)
+        </a>
+    </div>
+</x-slot>
 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-6">
     <form method="GET" class="flex flex-wrap gap-3 items-end">
         <div><label class="text-xs font-medium text-slate-500">Dari</label><input type="date" name="start_date" value="{{ $startDate }}" class="w-full mt-1 rounded-xl border-slate-200 text-sm"></div>
@@ -21,7 +37,7 @@
                     <p class="font-mono text-xs font-medium text-indigo-600">{{ $sale->invoice_number }}</p>
                     <p class="text-xs text-slate-400 mt-0.5">{{ $sale->created_at->format('d/m/Y H:i') }} · {{ $sale->user->name }}</p>
                 </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">{{ $sale->status === 'completed' ? 'Selesai' : 'Diretur' }}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">{{ $sale->status === 'completed' ? 'Selesai' : 'Diretur' }}</span>
             </div>
             <div class="flex items-center justify-between mb-2">
                 <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->payment_method === 'qris' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600' }}">{{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</span>
@@ -71,7 +87,7 @@
                     <td class="py-3 px-4 text-slate-600">{{ $sale->user->name }}</td>
                     <td class="py-3 px-4 text-right font-semibold text-slate-700">Rp {{ number_format($sale->grand_total, 0, ',', '.') }}</td>
                     <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->payment_method === 'qris' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600' }}">{{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</span></td>
-                    <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">{{ $sale->status === 'completed' ? 'Selesai' : 'Diretur' }}</span></td>
+                    <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">{{ $sale->status === 'completed' ? 'Selesai' : 'Diretur' }}</span></td>
                     <td class="py-3 px-4 text-center">
                         <div class="flex items-center justify-center gap-1">
                             <a href="{{ route('sales.show', $sale) }}" class="p-1.5 rounded-lg text-slate-400 hover:bg-indigo-50 hover:text-indigo-600" title="Detail"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></a>

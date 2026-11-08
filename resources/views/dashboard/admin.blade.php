@@ -196,14 +196,14 @@
     @endphp
     <!-- Card 4: Stok Menipis -->
     <a href="{{ route('stock.low') }}" class="group relative overflow-hidden bg-white rounded-2xl p-5 border {{ $hasLowStock ? 'border-rose-200/90 shadow-rose-500/5' : 'border-slate-100' }} shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-rose-300 hover:shadow-rose-500/10 flex flex-col justify-between min-h-[175px]">
-        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r {{ $hasLowStock ? 'from-rose-500 to-red-600' : 'from-emerald-400 to-teal-500' }}"></div>
+        <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r {{ $hasLowStock ? 'from-rose-500 to-rose-600' : 'from-emerald-400 to-teal-500' }}"></div>
         <div>
             <div class="flex items-start justify-between gap-3">
                 <div>
                     <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Stok Menipis</span>
                     <span class="block text-[11px] text-slate-400 font-medium">Di bawah batas minimum</span>
                 </div>
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br {{ $hasLowStock ? 'from-rose-500 to-red-600 shadow-rose-500/25 animate-pulse' : 'from-teal-500 to-emerald-600 shadow-emerald-500/20' }} flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform shrink-0">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br {{ $hasLowStock ? 'from-rose-500 to-rose-600 shadow-rose-500/25 animate-pulse' : 'from-teal-500 to-emerald-600 shadow-emerald-500/20' }} flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
                 </div>
             </div>
@@ -277,15 +277,15 @@
 
 <!-- Low Stock Alert -->
 @if($data['low_stock']->count() > 0)
-<div class="mt-6 bg-white rounded-2xl p-6 shadow-sm border border-red-200">
+<div class="mt-6 bg-white rounded-2xl p-6 shadow-sm border border-rose-200">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
-            <span class="w-9 h-9 rounded-xl bg-red-100 flex items-center justify-center">
-                <svg class="w-5 h-5 text-red-600 animate-pulse" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            <span class="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center">
+                <svg class="w-5 h-5 text-rose-600 animate-pulse" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
             </span>
             Stok Menipis
         </h3>
-        <a href="{{ route('stock.low') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-red-500/30 hover:bg-red-700 transition-colors">
+        <a href="{{ route('stock.low') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 text-white text-sm font-semibold rounded-xl shadow-lg shadow-rose-500/30 hover:bg-rose-700 transition-colors">
             {{ auth()->user()->hasRole('admin') ? 'Kelola Restock →' : 'Lihat Semua Stok Menipis →' }}
         </a>
     </div>
@@ -298,7 +298,7 @@
                     <p class="font-medium text-slate-700 truncate">{{ $prod->name }}</p>
                     <p class="text-xs text-slate-400 mt-0.5">{{ $prod->category->name }}</p>
                 </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold {{ $prod->stok <= 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700' }}">{{ $prod->stok }}</span>
+                <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold {{ $prod->stok <= 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700' }}">{{ $prod->stok }}</span>
             </div>
             <p class="text-xs text-slate-400 mt-1">Min. stok: {{ $prod->min_stok }}</p>
         </div>
@@ -319,7 +319,7 @@
                 <tr class="border-b border-slate-50 hover:bg-slate-50">
                     <td class="py-2 px-3 font-medium text-slate-700">{{ $prod->name }}</td>
                     <td class="py-2 px-3 text-slate-500">{{ $prod->category->name }}</td>
-                    <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $prod->stok <= 0 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700' }}">{{ $prod->stok }}</span></td>
+                    <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold {{ $prod->stok <= 0 ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700' }}">{{ $prod->stok }}</span></td>
                     <td class="py-2 px-3 text-center text-slate-400">{{ $prod->min_stok }}</td>
                 </tr>
                 @endforeach

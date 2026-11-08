@@ -180,7 +180,7 @@
             @if($user->hasRole('admin'))
                 @php $pendingLeaves = \App\Models\LeaveRequest::where('status', 'pending')->count(); @endphp
                 @if($pendingLeaves > 0)
-                <span class="ml-auto bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $pendingLeaves }}</span>
+                <span class="ml-auto bg-rose-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $pendingLeaves }}</span>
                 @endif
             @endif
         </a>

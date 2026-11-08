@@ -22,8 +22,8 @@
 
     {{-- Error notification --}}
     @if(session()->has('restock-error'))
-    <div class="mb-4 rounded-xl bg-red-50 border border-red-200 p-4">
-        <span class="text-sm font-medium text-red-800">{{ session('restock-error') }}</span>
+    <div class="mb-4 rounded-xl bg-rose-50 border border-rose-200 p-4">
+        <span class="text-sm font-medium text-rose-800">{{ session('restock-error') }}</span>
     </div>
     @endif
 
@@ -74,7 +74,7 @@
                     @endif
                 </h3>
                 @if(count($cart) > 0)
-                <button wire:click="clearCart" class="text-sm text-red-500 hover:text-red-700 font-medium">Hapus Semua</button>
+                <button wire:click="clearCart" class="text-sm text-rose-500 hover:text-rose-700 font-medium">Hapus Semua</button>
                 @endif
             </div>
 
@@ -82,7 +82,7 @@
             <div class="p-4 border-b border-slate-100 bg-slate-50/50">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Supplier <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Supplier <span class="text-rose-500">*</span></label>
                         <select wire:model.live="supplierId" class="w-full rounded-xl border-slate-200 text-sm py-2 focus:border-indigo-500 focus:ring-indigo-200" required>
                             <option value="">Pilih Supplier...</option>
                             @foreach($suppliers as $sup)
@@ -91,11 +91,11 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Pembelian <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Pembelian <span class="text-rose-500">*</span></label>
                         <input type="date" wire:model.live="tanggal" class="w-full rounded-xl border-slate-200 text-sm py-2 focus:border-indigo-500 focus:ring-indigo-200" required>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Pembayaran <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Pembayaran <span class="text-rose-500">*</span></label>
                         <select wire:model.live="paymentType" class="w-full rounded-xl border-slate-200 text-sm py-2 font-medium focus:border-indigo-500 focus:ring-indigo-200">
                             <option value="cash">💵 Tunai Langsung (Lunas)</option>
                             <option value="credit">⏳ Tempo / Kredit (Hutang)</option>
@@ -104,7 +104,7 @@
 
                     @if($paymentType === 'credit')
                     <div>
-                        <label class="block text-xs font-semibold text-amber-700 mb-1">Jatuh Tempo <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-semibold text-amber-700 mb-1">Jatuh Tempo <span class="text-rose-500">*</span></label>
                         <input type="date" wire:model.live="dueDate" class="w-full rounded-xl border-amber-300 bg-amber-50/50 text-sm py-2 font-medium text-amber-900 focus:border-amber-500 focus:ring-amber-200" required>
                     </div>
                     @endif
@@ -133,11 +133,11 @@
                             <div class="relative shrink-0">
                                 <img :src="preview" alt="Preview Nota" class="h-10 w-10 rounded-lg border border-slate-200 shadow-sm object-cover">
                                 <button type="button" @click="preview = null; $el.closest('[x-data]').querySelector('input[type=file]').value = ''; $wire.set('fotoNota', null)"
-                                    class="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] hover:bg-red-600 shadow">×</button>
+                                    class="absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] hover:bg-rose-600 shadow">×</button>
                             </div>
                         </template>
                     </div>
-                    @error('fotoNota') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('fotoNota') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 
@@ -151,7 +151,7 @@
                             <div class="min-w-0">
                                 <p class="font-medium text-slate-700 truncate">{{ $item['name'] }}</p>
                             </div>
-                            <button wire:click="removeItem('{{ $key }}')" class="p-1.5 rounded-lg text-red-400 hover:bg-red-50 hover:text-red-600 transition-colors shrink-0">
+                            <button wire:click="removeItem('{{ $key }}')" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-colors shrink-0">
                                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                             </button>
                         </div>
@@ -219,7 +219,7 @@
                             </td>
                             <td class="py-3 px-4 text-right font-semibold text-slate-800">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</td>
                             <td class="py-3 px-2">
-                                <button wire:click="removeItem('{{ $key }}')" class="p-1 rounded-lg text-red-400 hover:bg-red-50 hover:text-red-600 transition-colors">
+                                <button wire:click="removeItem('{{ $key }}')" class="p-1 rounded-lg text-rose-400 hover:bg-rose-50 hover:text-rose-600 transition-colors">
                                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                                 </button>
                             </td>

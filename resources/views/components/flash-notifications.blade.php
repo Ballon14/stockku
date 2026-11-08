@@ -13,7 +13,7 @@
         @foreach($flashes as $flash)
         <div class="flash-modal pointer-events-auto bg-white rounded-3xl shadow-2xl shadow-slate-900/30 overflow-hidden">
             <div class="p-6 text-center">
-                <div class="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-4 {{ $flash['type'] === 'success' ? 'bg-emerald-100 text-emerald-600' : ($flash['type'] === 'warning' ? 'bg-amber-100 text-amber-600' : 'bg-red-100 text-red-600') }}">
+                <div class="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-4 {{ $flash['type'] === 'success' ? 'bg-emerald-100 text-emerald-600' : ($flash['type'] === 'warning' ? 'bg-amber-100 text-amber-600' : 'bg-rose-100 text-rose-600') }}">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         @if($flash['type'] === 'success')
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
@@ -28,7 +28,7 @@
                 <p class="text-sm text-slate-500 leading-relaxed">{{ $flash['message'] }}</p>
             </div>
             <div class="px-6 pb-6">
-                <button type="button" class="w-full py-2.5 rounded-xl font-semibold text-white shadow-lg transition-all hover:brightness-110 active:scale-[0.98] {{ $flash['type'] === 'success' ? 'bg-emerald-600 shadow-emerald-500/30' : ($flash['type'] === 'warning' ? 'bg-amber-500 shadow-amber-500/30' : 'bg-red-500 shadow-red-500/30') }}" onclick="closeFlashModal(this)">
+                <button type="button" class="w-full py-2.5 rounded-xl font-semibold text-white shadow-lg transition-all hover:brightness-110 active:scale-[0.98] {{ $flash['type'] === 'success' ? 'bg-emerald-600 shadow-emerald-500/30' : ($flash['type'] === 'warning' ? 'bg-amber-500 shadow-amber-500/30' : 'bg-rose-600 shadow-rose-500/30') }}" onclick="closeFlashModal(this)">
                     {{ $flash['type'] === 'warning' ? 'Mengerti' : 'OK' }}
                 </button>
             </div>

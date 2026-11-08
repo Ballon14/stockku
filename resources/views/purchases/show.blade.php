@@ -2,9 +2,14 @@
 @section('title', 'Detail Pembelian (Barang Masuk)')
 <x-slot name="header">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-            <h2 class="text-2xl font-bold text-slate-800">Detail Pembelian (Barang Masuk)</h2>
-            <p class="text-xs text-slate-500">Pencatatan faktur barang masuk dari supplier</p>
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            </span>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Detail Pembelian (Barang Masuk)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Pencatatan faktur barang masuk dari supplier</p>
+            </div>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('supplier-bills.show', $purchase) }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-teal-500/20 hover:shadow-teal-500/40 transition-all">

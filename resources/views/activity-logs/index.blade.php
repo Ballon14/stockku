@@ -1,9 +1,14 @@
 <x-app-layout>
 @section('title', 'Log Aktivitas')
 <x-slot name="header">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Log Aktivitas</h2>
-        <p class="text-xs text-slate-500">Riwayat jejak audit aktivitas sistem dan transaksi</p>
+    <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Log Aktivitas</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Riwayat jejak audit aktivitas sistem dan transaksi</p>
+        </div>
     </div>
 </x-slot>
 

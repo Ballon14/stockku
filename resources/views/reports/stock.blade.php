@@ -1,8 +1,22 @@
 <x-app-layout>
 @section('title', 'Laporan Mutasi Stok')
 <x-slot name="header">
-    <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-bold text-slate-800">Laporan Mutasi Stok</h2>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </span>
+                Laporan Mutasi Stok
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">Audit mutasi stok masuk, keluar, dan penyesuaian per produk.</p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+            <a href="{{ route('stock.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-50 shadow-sm transition-all">
+                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Kartu Stok Lengkap
+            </a>
+        </div>
     </div>
 </x-slot>
 
@@ -41,12 +55,12 @@
                 </div>
                 <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold
                     {{ $mv->type === 'in' || $mv->type === 'return' ? 'bg-emerald-100 text-emerald-700' :
-                       ($mv->type === 'out' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700') }}">
+                       ($mv->type === 'out' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700') }}">
                     {{ $mv->type_label }}
                 </span>
             </div>
             <div class="flex items-center gap-6 text-sm">
-                <span class="font-bold {{ $mv->type === 'in' || $mv->type === 'return' ? 'text-emerald-600' : 'text-red-600' }}">{{ $mv->type === 'in' || $mv->type === 'return' ? '+' : '-' }}{{ $mv->qty }}</span>
+                <span class="font-bold {{ $mv->type === 'in' || $mv->type === 'return' ? 'text-emerald-600' : 'text-rose-600' }}">{{ $mv->type === 'in' || $mv->type === 'return' ? '+' : '-' }}{{ $mv->qty }}</span>
                 <span class="text-slate-800">Stok akhir: <span class="font-bold">{{ $mv->stok_sesudah }}</span></span>
                 <span class="ml-auto text-xs text-slate-400">{{ $mv->user->name }}</span>
             </div>
@@ -84,11 +98,11 @@
                     <td class="py-3 px-4 text-center">
                         <span class="px-2 py-0.5 rounded-full text-xs font-semibold
                             {{ $mv->type === 'in' || $mv->type === 'return' ? 'bg-emerald-100 text-emerald-700' :
-                               ($mv->type === 'out' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700') }}">
+                               ($mv->type === 'out' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700') }}">
                             {{ $mv->type_label }}
                         </span>
                     </td>
-                    <td class="py-3 px-4 text-center font-bold {{ $mv->type === 'in' || $mv->type === 'return' ? 'text-emerald-600' : 'text-red-600' }}">
+                    <td class="py-3 px-4 text-center font-bold {{ $mv->type === 'in' || $mv->type === 'return' ? 'text-emerald-600' : 'text-rose-600' }}">
                         {{ $mv->type === 'in' || $mv->type === 'return' ? '+' : '-' }}{{ $mv->qty }}
                     </td>
                     <td class="py-3 px-4 text-center font-bold text-slate-800">{{ $mv->stok_sesudah }}</td>

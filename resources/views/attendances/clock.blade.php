@@ -1,7 +1,15 @@
 <x-app-layout>
 @section('title', 'Absensi Harian')
 <x-slot name="header">
-    <h2 class="text-2xl font-bold text-slate-800">Absensi Harian</h2>
+    <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Presensi & Jam Kerja</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Catat kehadiran masuk (Clock-In) dan pulang (Clock-Out) harian Anda</p>
+        </div>
+    </div>
 </x-slot>
 
 <div class="max-w-xl mx-auto mt-8">
@@ -68,7 +76,7 @@
                         <p class="text-xl font-bold text-emerald-600 font-mono">{{ \Carbon\Carbon::parse($todayAttendance->clock_in)->format('H:i') }}</p>
                         <p class="text-xs text-emerald-500 mt-1 flex items-center justify-center gap-1"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg> Selesai</p>
                         @if($todayAttendance->is_late)
-                        <p class="text-xs font-semibold text-red-600 mt-1">{{ $todayAttendance->late_label }}</p>
+                        <p class="text-xs font-semibold text-rose-600 mt-1">{{ $todayAttendance->late_label }}</p>
                         @endif
                     @else
                         <p class="text-xl font-bold text-slate-400 font-mono">--:--</p>

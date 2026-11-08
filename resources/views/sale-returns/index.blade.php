@@ -1,7 +1,21 @@
 <x-app-layout>
 @section('title', 'Retur Penjualan')
 <x-slot name="header">
-    <h2 class="text-2xl font-bold text-slate-800">Retur Penjualan</h2>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z"/></svg>
+            </span>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">Retur Penjualan</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Daftar riwayat dan status pengembalian barang dari pelanggan</p>
+            </div>
+        </div>
+        <a href="{{ route('sales.index') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 hover:brightness-110 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+            Pilih dari Penjualan
+        </a>
+    </div>
 </x-slot>
 
 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">

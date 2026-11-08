@@ -1,6 +1,19 @@
 <x-app-layout>
 @section('title', 'Tambah Produk')
-<x-slot name="header"><h2 class="text-2xl font-bold text-slate-800">Tambah Produk</h2></x-slot>
+<x-slot name="header">
+    <div class="flex items-center gap-3">
+        <a href="{{ route('products.index') }}" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 transition-colors shadow-sm" title="Kembali">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        </a>
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        </span>
+        <div>
+            <h2 class="text-2xl font-bold text-slate-800">Tambah Produk</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Daftarkan produk baru ke dalam katalog sistem inventaris</p>
+        </div>
+    </div>
+</x-slot>
 <div class="max-w-2xl"
      x-data="{
          categoryId: '{{ old('category_id', '') }}',
@@ -47,12 +60,12 @@
             @csrf
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama Produk <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama Produk <span class="text-rose-500">*</span></label>
                     <input type="text" name="name" value="{{ old('name') }}" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200" required>
-                    @error('name') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('name') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Kategori <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kategori <span class="text-rose-500">*</span></label>
                     <select name="category_id"
                             x-model="categoryId"
                             @change="onCategoryChange()"
@@ -63,11 +76,11 @@
                         <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                         @endforeach
                     </select>
-                    @error('category_id') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('category_id') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-sm font-medium text-slate-700">SKU <span class="text-red-500">*</span></label>
+                        <label class="block text-sm font-medium text-slate-700">SKU <span class="text-rose-500">*</span></label>
                         <button type="button"
                                 x-show="categoryId"
                                 @click="forceRegenerate()"
@@ -94,28 +107,28 @@
                         <span x-show="categoryId && !userEditedSku" class="text-emerald-600 font-medium">✓ SKU otomatis terisi sesuai kategori.</span>
                         <span x-show="categoryId && userEditedSku" class="text-amber-600 font-medium">Mode kustom (klik generate ulang untuk kembali otomatis).</span>
                     </p>
-                    @error('sku') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('sku') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Harga Beli <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Harga Beli <span class="text-rose-500">*</span></label>
                     <input type="number" name="harga_beli" value="{{ old('harga_beli', 0) }}" min="0" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200" required>
-                    @error('harga_beli') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('harga_beli') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Harga Jual <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Harga Jual <span class="text-rose-500">*</span></label>
                     <input type="number" name="harga_jual" value="{{ old('harga_jual', 0) }}" min="0" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200" required>
-                    @error('harga_jual') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                    @error('harga_jual') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Stok Awal <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Stok Awal <span class="text-rose-500">*</span></label>
                     <input type="number" name="stok" value="{{ old('stok', 0) }}" min="0" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200" required>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Satuan <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Satuan <span class="text-rose-500">*</span></label>
                     <input type="text" name="satuan" value="{{ old('satuan', 'pcs') }}" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200" required>
                 </div>
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Minimum Stok <span class="text-red-500">*</span></label>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Minimum Stok <span class="text-rose-500">*</span></label>
                     <input type="number" name="min_stok" value="{{ old('min_stok', 5) }}" min="0" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200" required>
                 </div>
                 <div class="md:col-span-2">

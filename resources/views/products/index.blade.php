@@ -2,27 +2,35 @@
     @section('title', 'Produk')
 
     <x-slot name="header">
-        <div class="flex items-center justify-between flex-wrap gap-3" x-data>
-            <h2 class="text-2xl font-bold text-slate-800">Produk</h2>
-            <div class="flex items-center gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4" x-data>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    </span>
+                    Data Produk
+                </h2>
+                <p class="text-sm text-slate-500 mt-1">Kelola katalog produk, barcode/SKU, harga beli modal, harga jual, dan stok barang.</p>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
                 <a href="{{ route('products.export') }}"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50 transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-50 shadow-sm transition-all">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
                     Export CSV
                 </a>
                 <button type="button" @click="$dispatch('open-import')"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-50 transition-all">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-50 shadow-sm transition-all">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
                     Import CSV
                 </button>
                 <a href="{{ route('products.create') }}"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all">
+                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -106,7 +114,7 @@
                                         <label x-show="!file"
                                             class="flex flex-col items-center justify-center w-full h-36 px-4 text-center transition border-2 border-dashed rounded-2xl cursor-pointer focus-within:ring-2 focus-within:ring-indigo-500"
                                             :class="isDragging ? 'border-indigo-500 bg-indigo-50' : (error ?
-                                                'border-red-300 bg-red-50/40' :
+                                                'border-rose-300 bg-rose-50/40' :
                                                 'border-slate-300 bg-white hover:border-indigo-400 hover:bg-indigo-50/30'
                                                 )">
                                             <svg class="w-7 h-7 mb-2 transition-colors"
@@ -146,7 +154,7 @@
                                                 <p class="text-xs text-slate-500" x-text="fileSize"></p>
                                             </div>
                                             <button type="button" @click="clearFile()"
-                                                class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
+                                                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
                                                 aria-label="Hapus file">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
@@ -159,7 +167,7 @@
 
                                     <!-- Pesan error client-side -->
                                     <p x-show="error" x-cloak x-text="error"
-                                        class="mt-2 text-xs font-medium text-red-600 flex items-center gap-1"></p>
+                                        class="mt-2 text-xs font-medium text-rose-600 flex items-center gap-1"></p>
                                 </div>
 
                                 <!-- Kolom wajib -->

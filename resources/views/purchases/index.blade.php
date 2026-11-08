@@ -3,8 +3,13 @@
 <x-slot name="header">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h2 class="text-2xl font-bold text-slate-800">Pembelian (Barang Masuk)</h2>
-            <p class="text-xs text-slate-500">Pencatatan pembelian stok barang masuk dari supplier</p>
+            <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                </span>
+                Pembelian (Barang Masuk)
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">Pencatatan pembelian stok barang masuk dari supplier dan penerimaan faktur.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('purchase-returns.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50 transition-all shadow-sm">

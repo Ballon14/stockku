@@ -2,10 +2,13 @@
     @section('title', 'Pengaturan Database')
 
     <x-slot name="header">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+            </span>
             <div>
                 <h2 class="text-2xl font-bold text-slate-800">Pengaturan Database</h2>
-                <p class="text-sm text-slate-500 mt-1">Kelola pencadangan (backup) dan pemulihan (restore) data sistem.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Kelola pencadangan (backup) dan pemulihan (restore) data sistem</p>
             </div>
         </div>
     </x-slot>
@@ -88,7 +91,7 @@
                             @drop.prevent="isDragging = false; pick($event.dataTransfer.files)">
                             
                             <label x-show="!file" class="flex flex-col items-center justify-center w-full h-32 px-4 text-center transition border-2 border-dashed rounded-2xl cursor-pointer focus-within:ring-2 focus-within:ring-rose-500"
-                                :class="isDragging ? 'border-rose-500 bg-rose-50' : (error ? 'border-red-300 bg-red-50/40' : 'border-slate-300 bg-white hover:border-rose-400 hover:bg-rose-50/30')">
+                                :class="isDragging ? 'border-rose-500 bg-rose-50' : (error ? 'border-rose-300 bg-rose-50/40' : 'border-slate-300 bg-white hover:border-rose-400 hover:bg-rose-50/30')">
                                 <svg class="w-6 h-6 mb-2 transition-colors" :class="isDragging ? 'text-rose-500' : 'text-slate-400 group-hover:text-rose-500'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                                 </svg>
@@ -109,12 +112,12 @@
                                     <p class="text-sm font-semibold text-slate-700 truncate" x-text="fileName"></p>
                                     <p class="text-xs text-slate-500" x-text="fileSize"></p>
                                 </div>
-                                <button type="button" @click="clearFile()" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0" aria-label="Hapus file">
+                                <button type="button" @click="clearFile()" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0" aria-label="Hapus file">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </div>
                         </div>
-                        <p x-show="error" x-cloak x-text="error" class="mt-2 text-xs font-medium text-red-600 flex items-center gap-1"></p>
+                        <p x-show="error" x-cloak x-text="error" class="mt-2 text-xs font-medium text-rose-600 flex items-center gap-1"></p>
                     </form>
                 </div>
                 <div class="p-6 bg-slate-50 border-t border-slate-100 mt-auto flex gap-3">

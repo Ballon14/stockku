@@ -1,17 +1,22 @@
 <x-app-layout>
 @section('title', 'Rekap Perubahan Harga Beli')
 <x-slot name="header">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Rekap Perubahan Harga Beli</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pantau pergerakan harga beli dari supplier, perbandingannya dengan harga jual ke customer, dan estimasi margin.</p>
+            <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 text-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                </span>
+                Rekap Perubahan Harga Beli
+            </h2>
+            <p class="text-sm text-slate-500 mt-1">Pantau pergerakan harga beli dari supplier, perbandingannya dengan harga jual ke customer, dan estimasi margin.</p>
         </div>
-        <form method="GET" action="{{ route('reports.price-change') }}" target="_blank">
+        <form method="GET" action="{{ route('reports.price-change') }}" target="_blank" class="self-start sm:self-auto">
             <input type="hidden" name="start_date" value="{{ $startDate }}">
             <input type="hidden" name="end_date" value="{{ $endDate }}">
             <input type="hidden" name="product_id" value="{{ $productId }}">
             <input type="hidden" name="export" value="pdf">
-            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl text-sm font-semibold shadow-lg shadow-red-500/30 hover:shadow-red-500/50 transition-all">
+            <button type="submit" class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-md shadow-rose-500/20 hover:shadow-rose-500/30 transition-all">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 Export PDF
             </button>
@@ -58,13 +63,13 @@
         <p class="text-3xl font-bold text-emerald-900">{{ $data['summary']['total_naik'] }}</p>
         <p class="text-xs text-emerald-600 mt-2">Kenaikan modal dari supplier</p>
     </div>
-    <div class="bg-red-50 border border-red-100 rounded-2xl p-5">
+    <div class="bg-rose-50 border border-rose-100 rounded-2xl p-5">
         <div class="flex items-center gap-1.5 mb-1">
-            <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
-            <p class="text-sm font-medium text-red-700">Harga Turun</p>
+            <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+            <p class="text-sm font-medium text-rose-700">Harga Turun</p>
         </div>
-        <p class="text-3xl font-bold text-red-900">{{ $data['summary']['total_turun'] }}</p>
-        <p class="text-xs text-red-600 mt-2">Penurunan modal dari supplier</p>
+        <p class="text-3xl font-bold text-rose-900">{{ $data['summary']['total_turun'] }}</p>
+        <p class="text-xs text-rose-600 mt-2">Penurunan modal dari supplier</p>
     </div>
     <div class="bg-purple-50 border border-purple-100 rounded-2xl p-5">
         <p class="text-sm font-medium text-purple-700 mb-1">Produk Terpengaruh</p>
@@ -121,19 +126,19 @@
                     </td>
                     <td class="py-3 px-4 text-right text-slate-500">Rp {{ number_format($item->harga_beli_sekarang, 0, ',', '.') }}</td>
                     <td class="py-3 px-4 text-right font-semibold text-slate-800">Rp {{ number_format($item->harga_terakhir_dibeli, 0, ',', '.') }}</td>
-                    <td class="py-3 px-4 text-right font-bold {{ $item->tipe === 'naik' ? 'text-emerald-600' : 'text-red-600' }}">
+                    <td class="py-3 px-4 text-right font-bold {{ $item->tipe === 'naik' ? 'text-emerald-600' : 'text-rose-600' }}">
                         {{ $item->tipe === 'naik' ? '+' : '' }}Rp {{ number_format($item->selisih, 0, ',', '.') }}
                         <span class="text-xs font-normal">({{ $item->tipe === 'naik' ? '+' : '' }}{{ $item->persen }}%)</span>
                     </td>
                     <td class="py-3 px-4 text-right font-bold text-indigo-700 bg-indigo-50/30">
                         Rp {{ number_format($item->harga_jual, 0, ',', '.') }}
                     </td>
-                    <td class="py-3 px-4 text-right font-semibold {{ $item->margin >= 0 ? 'text-emerald-600' : 'text-red-600 font-bold' }}">
+                    <td class="py-3 px-4 text-right font-semibold {{ $item->margin >= 0 ? 'text-emerald-600' : 'text-rose-600 font-bold' }}">
                         {{ $item->margin >= 0 ? '+' : '' }}Rp {{ number_format($item->margin, 0, ',', '.') }}
                         <span class="text-xs font-normal block">({{ $item->margin_persen }}%)</span>
                     </td>
                     <td class="py-3 px-4 text-center">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $item->tipe === 'naik' ? 'bg-emerald-100/80 text-emerald-700 border border-emerald-200' : 'bg-red-100/80 text-red-700 border border-red-200' }}">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $item->tipe === 'naik' ? 'bg-emerald-100/80 text-emerald-700 border border-emerald-200' : 'bg-rose-100/80 text-rose-700 border border-rose-200' }}">
                             @if($item->tipe === 'naik')
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
                             Naik
@@ -179,7 +184,7 @@
                     <p class="font-medium text-slate-800 truncate">{{ $change->product_name }}</p>
                     <p class="font-mono text-xs text-slate-400 mt-0.5">{{ $change->product_sku }} · {{ $change->category_name }}</p>
                 </div>
-                <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $change->tipe === 'naik' ? 'bg-emerald-100/80 text-emerald-700 border border-emerald-200' : 'bg-red-100/80 text-red-700 border border-red-200' }}">
+                <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $change->tipe === 'naik' ? 'bg-emerald-100/80 text-emerald-700 border border-emerald-200' : 'bg-rose-100/80 text-rose-700 border border-rose-200' }}">
                     @if($change->tipe === 'naik')
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
                     Modal +{{ $change->persen }}%
@@ -194,8 +199,8 @@
             <div class="flex items-center gap-3 text-sm mb-2">
                 <span class="text-slate-400 line-through">Rp {{ number_format($change->harga_lama, 0, ',', '.') }}</span>
                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                <span class="font-bold {{ $change->tipe === 'naik' ? 'text-emerald-600' : 'text-red-600' }}">Rp {{ number_format($change->harga_baru, 0, ',', '.') }}</span>
-                <span class="text-xs {{ $change->tipe === 'naik' ? 'text-emerald-600' : 'text-red-600' }}">
+                <span class="font-bold {{ $change->tipe === 'naik' ? 'text-emerald-600' : 'text-rose-600' }}">Rp {{ number_format($change->harga_baru, 0, ',', '.') }}</span>
+                <span class="text-xs {{ $change->tipe === 'naik' ? 'text-emerald-600' : 'text-rose-600' }}">
                     ({{ $change->tipe === 'naik' ? '+' : '' }}Rp {{ number_format($change->selisih, 0, ',', '.') }})
                 </span>
             </div>
@@ -208,7 +213,7 @@
                 </div>
                 <div class="text-right">
                     <span class="text-slate-500 block text-[10px]">Margin Untung:</span>
-                    <span class="font-bold {{ $change->margin >= 0 ? 'text-emerald-600' : 'text-red-600' }}">
+                    <span class="font-bold {{ $change->margin >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
                         {{ $change->margin >= 0 ? '+' : '' }}Rp {{ number_format($change->margin, 0, ',', '.') }}
                         <span class="text-[11px] font-normal">({{ $change->margin_persen }}%)</span>
                     </span>
@@ -271,12 +276,12 @@
                     <td class="py-3 px-4 text-slate-600">{{ $change->category_name }}</td>
                     <td class="py-3 px-4 text-right text-slate-500 line-through">Rp {{ number_format($change->harga_lama, 0, ',', '.') }}</td>
                     <td class="py-3 px-4 text-right font-semibold text-slate-800">Rp {{ number_format($change->harga_baru, 0, ',', '.') }}</td>
-                    <td class="py-3 px-4 text-right font-bold {{ $change->tipe === 'naik' ? 'text-emerald-600' : 'text-red-600' }}">
+                    <td class="py-3 px-4 text-right font-bold {{ $change->tipe === 'naik' ? 'text-emerald-600' : 'text-rose-600' }}">
                         {{ $change->tipe === 'naik' ? '+' : '' }}Rp {{ number_format($change->selisih, 0, ',', '.') }}
                         <span class="text-xs font-normal block">({{ $change->tipe === 'naik' ? '+' : '' }}{{ $change->persen }}%)</span>
                     </td>
                     <td class="py-3 px-4 text-center">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $change->tipe === 'naik' ? 'bg-emerald-100/80 text-emerald-700 border border-emerald-200' : 'bg-red-100/80 text-red-700 border border-red-200' }}">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $change->tipe === 'naik' ? 'bg-emerald-100/80 text-emerald-700 border border-emerald-200' : 'bg-rose-100/80 text-rose-700 border border-rose-200' }}">
                             @if($change->tipe === 'naik')
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
                             Naik
@@ -289,7 +294,7 @@
                     <td class="py-3 px-4 text-right font-bold text-indigo-700 bg-indigo-50/30 whitespace-nowrap">
                         Rp {{ number_format($change->harga_jual, 0, ',', '.') }}
                     </td>
-                    <td class="py-3 px-4 text-right font-semibold {{ $change->margin >= 0 ? 'text-emerald-600' : 'text-red-600 font-bold' }}">
+                    <td class="py-3 px-4 text-right font-semibold {{ $change->margin >= 0 ? 'text-emerald-600' : 'text-rose-600 font-bold' }}">
                         {{ $change->margin >= 0 ? '+' : '' }}Rp {{ number_format($change->margin, 0, ',', '.') }}
                         <span class="text-xs font-normal block">({{ $change->margin_persen }}%)</span>
                     </td>
