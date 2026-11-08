@@ -29,16 +29,25 @@
                 <td class="py-3 px-4 text-slate-500">{{ $i + 1 }}</td>
                 <td class="py-3 px-4 font-medium text-slate-700">{{ $shift->name }}</td>
                 <td class="py-3 px-4 text-center">
-                    @if($shift->is_longshift)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 border border-purple-200 shadow-2xs">
-                            <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
-                            Long Shift
-                        </span>
-                    @else
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                            Reguler
-                        </span>
-                    @endif
+                    <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                        @if($shift->is_longshift)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 border border-purple-200 shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                                Long Shift
+                            </span>
+                        @endif
+                        @if($shift->is_holiday)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 shadow-2xs">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                                Hari Libur
+                            </span>
+                        @endif
+                        @if(!$shift->is_longshift && !$shift->is_holiday)
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                Reguler
+                            </span>
+                        @endif
+                    </div>
                 </td>
                 <td class="py-3 px-4 text-center font-mono text-slate-500">{{ $shift->start_time->format('H:i') }}</td>
                 <td class="py-3 px-4 text-center font-mono text-slate-500">{{ $shift->end_time->format('H:i') }}</td>

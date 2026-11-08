@@ -337,7 +337,10 @@ class ReportService
                 $status = $att->status;
                 $clockIn = $att->clock_in ? (is_string($att->clock_in) ? substr($att->clock_in, 11, 8) ?: $att->clock_in : Carbon::parse($att->clock_in)->format('H:i:s')) : null;
                 $clockOut = $att->clock_out ? (is_string($att->clock_out) ? substr($att->clock_out, 11, 8) ?: $att->clock_out : Carbon::parse($att->clock_out)->format('H:i:s')) : null;
-                $shiftName = $att->shift ? ($att->shift->name . ($att->shift->is_longshift ? ' (Long Shift)' : '')) : '-';
+                $labels = [];
+                if ($att->shift?->is_longshift) $labels[] = 'Long Shift';
+                if ($att->shift?->is_holiday) $labels[] = 'Hari Libur';
+                $shiftName = $att->shift ? ($att->shift->name . ($labels ? ' (' . implode(', ', $labels) . ')' : '')) : '-';
                 $keterangan = $att->keterangan;
 
                 $totalDays++;

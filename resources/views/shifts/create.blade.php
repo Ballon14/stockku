@@ -35,7 +35,7 @@
                 </div>
             </div>
 
-            <div class="pt-2">
+            <div class="pt-2 space-y-3">
                 <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition-all">
                     <div class="flex items-center h-5 mt-0.5">
                         <input type="checkbox" name="is_longshift" value="1" {{ old('is_longshift') ? 'checked' : '' }} class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500 transition-all">
@@ -43,6 +43,16 @@
                     <div class="text-sm">
                         <span class="font-semibold text-slate-800">Tandai sebagai Long Shift</span>
                         <p class="text-xs text-slate-500 mt-0.5">Aktifkan jika shift ini merupakan shift panjang (misal shift seharian penuh / double shift).</p>
+                    </div>
+                </label>
+
+                <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition-all">
+                    <div class="flex items-center h-5 mt-0.5">
+                        <input type="checkbox" name="is_holiday" value="1" {{ old('is_holiday') ? 'checked' : '' }} class="w-4 h-4 rounded text-amber-600 border-slate-300 focus:ring-amber-500 transition-all">
+                    </div>
+                    <div class="text-sm">
+                        <span class="font-semibold text-slate-800">Tandai untuk Hari Libur</span>
+                        <p class="text-xs text-slate-500 mt-0.5">Aktifkan jika shift ini berlaku khusus untuk hari libur / tanggal merah / akhir pekan.</p>
                     </div>
                 </label>
             </div>

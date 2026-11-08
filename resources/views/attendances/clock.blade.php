@@ -38,10 +38,13 @@
             </div>
 
             @if($todayAttendance && $todayAttendance->shift)
-                <div class="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                <div class="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 flex-wrap justify-center">
                     <span>Shift: {{ $todayAttendance->shift->name }} ({{ $todayAttendance->shift->start_time->format('H:i') }} - {{ $todayAttendance->shift->end_time->format('H:i') }})</span>
                     @if($todayAttendance->shift->is_longshift)
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700 border border-purple-200">Long Shift</span>
+                    @endif
+                    @if($todayAttendance->shift->is_holiday)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">Hari Libur</span>
                     @endif
                 </div>
             @endif
@@ -81,7 +84,13 @@
                         <select name="shift_id" required class="w-full rounded-xl border-slate-200 shadow-sm focus:border-indigo-500 focus:ring-indigo-200">
                             <option value="">-- Pilih Shift Hari Ini --</option>
                             @foreach($shifts as $shift)
-                                <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->start_time->format('H:i') }} - {{ $shift->end_time->format('H:i') }}){{ $shift->is_longshift ? ' [Long Shift]' : '' }}</option>
+                                @php
+                                    $tags = [];
+                                    if ($shift->is_longshift) $tags[] = 'Long Shift';
+                                    if ($shift->is_holiday) $tags[] = 'Hari Libur';
+                                    $tagStr = $tags ? ' [' . implode(', ', $tags) . ']' : '';
+                                @endphp
+                                <option value="{{ $shift->id }}">{{ $shift->name }} ({{ $shift->start_time->format('H:i') }} - {{ $shift->end_time->format('H:i') }}){{ $tagStr }}</option>
                             @endforeach
                         </select>
                     </div>
