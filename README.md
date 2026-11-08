@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛒 StockKu
+# 🛒 POS Toko Makmur
 
 ### Sistem Kasir (POS) & Manajemen Toko Ritel Modern
 
@@ -303,6 +303,6 @@ Aplikasi web dibungkus menjadi APK dengan **Capacitor** (WebView native). APK bi
 
 <div align="center">
 
-**StockKu** — dibangun dengan ❤️ untuk efisiensi bisnis Anda.
+**POS Toko Makmur** — dibangun dengan ❤️ untuk efisiensi bisnis Anda.
 
 </div>

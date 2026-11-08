@@ -162,7 +162,7 @@
     <div class="footer">
         <table>
             <tr>
-                <td>Laporan ini digenerate secara otomatis oleh Sistem StockKu.</td>
+                <td>Laporan ini digenerate secara otomatis oleh Sistem POS Toko Makmur.</td>
                 <td style="text-align: right;">Dicetak oleh: {{ auth()->user()?->name ?? 'Sistem' }}</td>
             </tr>
         </table>

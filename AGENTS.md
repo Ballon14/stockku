@@ -1,9 +1,9 @@
-# StockKu - AI Agent Instructions (OpenCode)
+# POS Toko Makmur - AI Agent Instructions (OpenCode)
 
-This file contains the core context, technology stack, and architectural guidelines for AI coding agents contributing to the **StockKu** repository.
+This file contains the core context, technology stack, and architectural guidelines for AI coding agents contributing to the **POS Toko Makmur** repository.
 
 ## 🎯 Project Overview
-StockKu is a modern, responsive Web-based Point of Sale (POS) and Inventory Management System. It is designed to be visually premium, fast, and easy to use.
+POS Toko Makmur is a modern, responsive Web-based Point of Sale (POS) and Inventory Management System. It is designed to be visually premium, fast, and easy to use.
 
 **Key Features:**
 - **POS / Kasir**: Real-time cart management using Livewire, barcode scanner support, and offline (PWA) fallback with sync.

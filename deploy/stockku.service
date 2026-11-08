@@ -1,5 +1,5 @@
 [Unit]
-Description=StockKu Laravel Application Server
+Description=POS Toko Makmur Laravel Application Server
 After=network.target
 
 [Service]

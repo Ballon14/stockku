@@ -1,6 +1,6 @@
-# Panduan Migrasi Serverless & Cloudflare D1 untuk StockKu
+# Panduan Migrasi Serverless & Cloudflare D1 untuk POS Toko Makmur
 
-Dokumen ini merangkum analisis, tantangan, dan strategi jika aplikasi **StockKu** (Laravel 12, Livewire, MySQL) ingin dimigrasikan ke arsitektur *Serverless*, khususnya menggunakan database *Serverless* seperti **Cloudflare D1**.
+Dokumen ini merangkum analisis, tantangan, dan strategi jika aplikasi **POS Toko Makmur** (Laravel 12, Livewire, MySQL) ingin dimigrasikan ke arsitektur *Serverless*, khususnya menggunakan database *Serverless* seperti **Cloudflare D1**.
 
 ## 1. Analisis Arsitektur Saat Ini vs Serverless
 

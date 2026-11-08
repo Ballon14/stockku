@@ -13,8 +13,8 @@ export default defineConfig({
             injectRegister: 'auto',
             includeAssets: ['favicon.ico', 'favicon.png', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'],
             manifest: {
-                name: 'Toko Makmur',
-                short_name: 'Toko Makmur',
+                name: 'POS Toko Makmur',
+                short_name: 'POS Toko Makmur',
                 description: 'Manajemen Toko & Kasir Modern',
                 lang: 'id',
                 start_url: '/',

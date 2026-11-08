@@ -1,5 +1,5 @@
 [Unit]
-Description=StockKu Database Backup
+Description=POS Toko Makmur Database Backup
 After=network.target
 
 [Service]

@@ -1,5 +1,5 @@
 [Unit]
-Description=Run StockKu Database Backup Daily
+Description=Run POS Toko Makmur Database Backup Daily
 
 [Timer]
 OnCalendar=*-*-* 02:30:00

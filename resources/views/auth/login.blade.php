@@ -86,7 +86,7 @@
 
             // Fallback localStorage jika cookie tidak tersedia
             if (emailInput && !emailInput.value) {
-                const storedEmail = localStorage.getItem('stockku_last_email');
+                const storedEmail = localStorage.getItem('pos_toko_makmur_last_email') || localStorage.getItem('stockku_last_email');
                 if (storedEmail) {
                     emailInput.value = storedEmail;
                 }
@@ -114,7 +114,7 @@
             if (form) {
                 form.addEventListener('submit', function () {
                     if (emailInput && emailInput.value) {
-                        localStorage.setItem('stockku_last_email', emailInput.value);
+                        localStorage.setItem('pos_toko_makmur_last_email', emailInput.value);
                     }
                 });
             }

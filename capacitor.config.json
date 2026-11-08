@@ -1,6 +1,6 @@
 {
   "appId": "com.stockku.app",
-  "appName": "StockKu",
+  "appName": "POS Toko Makmur",
   "webDir": "public",
   "server": {
     "url": "https://tokomakmur.buildsys.site",

@@ -6,5 +6,5 @@ return [
     // aplikasi m-banking masing-masing, lalu kasir mengonfirmasi pembayaran.
     'qris_code' => env('QRIS_STATIC_CODE', ''),
 
-    'qris_holder' => env('QRIS_HOLDER', 'StockKu Toko Serba Ada'),
+    'qris_holder' => env('QRIS_HOLDER', 'POS Toko Makmur'),
 ];
