@@ -18,45 +18,53 @@ class Holiday extends Model
 
     public static function isHoliday(Carbon|string $date): bool
     {
-        $carbon = is_string($date) ? Carbon::parse($date) : $date->copy();
-        $dayOfWeek = (string) $carbon->dayOfWeek; // 0 = Minggu, 1 = Senin, dst.
+        try {
+            $carbon = is_string($date) ? Carbon::parse($date) : $date->copy();
+            $dayOfWeek = (string) $carbon->dayOfWeek; // 0 = Minggu, 1 = Senin, dst.
 
-        // 1. Cek Hari Rutin Mingguan (default: [])
-        $weeklyHolidays = Setting::get('weekly_holidays', []);
-        if (is_array($weeklyHolidays) && in_array($dayOfWeek, $weeklyHolidays, true)) {
-            return true;
+            // 1. Cek Hari Rutin Mingguan (default: [])
+            $weeklyHolidays = Setting::get('weekly_holidays', []);
+            if (is_array($weeklyHolidays) && in_array($dayOfWeek, $weeklyHolidays, true)) {
+                return true;
+            }
+
+            // 2. Cek Tanggal Kalender Libur Khusus
+            return static::whereDate('date', $carbon->toDateString())->exists();
+        } catch (\Throwable $e) {
+            return false;
         }
-
-        // 2. Cek Tanggal Kalender Libur Khusus
-        return static::whereDate('date', $carbon->toDateString())->exists();
     }
 
     public static function getHolidayReason(Carbon|string $date): ?string
     {
-        $carbon = is_string($date) ? Carbon::parse($date) : $date->copy();
-        $dayOfWeek = (string) $carbon->dayOfWeek;
+        try {
+            $carbon = is_string($date) ? Carbon::parse($date) : $date->copy();
+            $dayOfWeek = (string) $carbon->dayOfWeek;
 
-        // Cek tanggal khusus terlebih dahulu
-        $holiday = static::whereDate('date', $carbon->toDateString())->first();
-        if ($holiday) {
-            return $holiday->name;
+            // Cek tanggal khusus terlebih dahulu
+            $holiday = static::whereDate('date', $carbon->toDateString())->first();
+            if ($holiday) {
+                return $holiday->name;
+            }
+
+            $weeklyHolidays = Setting::get('weekly_holidays', []);
+            if (is_array($weeklyHolidays) && in_array($dayOfWeek, $weeklyHolidays, true)) {
+                $dayNames = [
+                    '0' => 'Minggu',
+                    '1' => 'Senin',
+                    '2' => 'Selasa',
+                    '3' => 'Rabu',
+                    '4' => 'Kamis',
+                    '5' => 'Jumat',
+                    '6' => 'Sabtu',
+                ];
+
+                return 'Libur Rutin (' . ($dayNames[$dayOfWeek] ?? 'Mingguan') . ')';
+            }
+
+            return null;
+        } catch (\Throwable $e) {
+            return null;
         }
-
-        $weeklyHolidays = Setting::get('weekly_holidays', []);
-        if (is_array($weeklyHolidays) && in_array($dayOfWeek, $weeklyHolidays, true)) {
-            $dayNames = [
-                '0' => 'Minggu',
-                '1' => 'Senin',
-                '2' => 'Selasa',
-                '3' => 'Rabu',
-                '4' => 'Kamis',
-                '5' => 'Jumat',
-                '6' => 'Sabtu',
-            ];
-
-            return 'Libur Rutin (' . ($dayNames[$dayOfWeek] ?? 'Mingguan') . ')';
-        }
-
-        return null;
     }
 }
