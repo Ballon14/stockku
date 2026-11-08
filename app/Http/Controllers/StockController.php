@@ -213,6 +213,238 @@ class StockController extends Controller
         return view('stock.low-stock', compact('products'));
     }
 
+    public function monitor(Request $request)
+    {
+        $categoryId = $request->input('category_id');
+        $status = $request->input('status'); // 'all', 'safe', 'low', 'out_of_stock'
+        $q = trim((string) $request->input('q', ''));
+
+        if ($request->input('export') === 'pdf') {
+            return $this->exportMonitorPdf($request);
+        }
+
+        if ($request->input('export') === 'csv') {
+            return $this->exportMonitorCsv($request);
+        }
+
+        $query = Product::with('category')->where('is_active', true);
+
+        if ($categoryId) {
+            $query->where('category_id', $categoryId);
+        }
+
+        if ($status === 'out_of_stock') {
+            $query->where('stok', '<=', 0);
+        } elseif ($status === 'low') {
+            $query->whereColumn('stok', '<=', 'min_stok')->where('stok', '>', 0);
+        } elseif ($status === 'safe') {
+            $query->whereColumn('stok', '>', 'min_stok');
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('sku', 'like', "%{$q}%");
+            });
+        }
+
+        $products = $query->orderBy('name')->paginate(20)->withQueryString();
+
+        // Metrics summary (across all active products)
+        $totalProducts = Product::where('is_active', true)->count();
+        $totalStock = (int) Product::where('is_active', true)->sum('stok');
+        $lowStockCount = Product::where('is_active', true)
+            ->whereColumn('stok', '<=', 'min_stok')
+            ->where('stok', '>', 0)
+            ->count();
+        $outOfStockCount = Product::where('is_active', true)
+            ->where('stok', '<=', 0)
+            ->count();
+        $totalAssetValue = Product::where('is_active', true)
+            ->selectRaw('SUM(stok * harga_beli) as total_asset')
+            ->value('total_asset') ?? 0;
+
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+
+        return view('stock.monitor', compact(
+            'products',
+            'categories',
+            'categoryId',
+            'status',
+            'q',
+            'totalProducts',
+            'totalStock',
+            'lowStockCount',
+            'outOfStockCount',
+            'totalAssetValue'
+        ));
+    }
+
+    public function exportMonitorPdf(Request $request)
+    {
+        $categoryId = $request->input('category_id');
+        $status = $request->input('status');
+        $q = trim((string) $request->input('q', ''));
+
+        $query = Product::with('category')->where('is_active', true);
+
+        if ($categoryId) {
+            $query->where('category_id', $categoryId);
+        }
+
+        if ($status === 'out_of_stock') {
+            $query->where('stok', '<=', 0);
+        } elseif ($status === 'low') {
+            $query->whereColumn('stok', '<=', 'min_stok')->where('stok', '>', 0);
+        } elseif ($status === 'safe') {
+            $query->whereColumn('stok', '>', 'min_stok');
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('sku', 'like', "%{$q}%");
+            });
+        }
+
+        $products = $query->orderBy('name')->get();
+        $category = $categoryId ? Category::find($categoryId) : null;
+
+        $totalItems = $products->count();
+        $totalQty = (int) $products->sum('stok');
+        $totalAsset = (float) $products->sum(fn ($p) => $p->stok * $p->harga_beli);
+        $lowCount = $products->filter(fn ($p) => $p->stok <= $p->min_stok && $p->stok > 0)->count();
+        $outCount = $products->filter(fn ($p) => $p->stok <= 0)->count();
+        $safeCount = $products->filter(fn ($p) => $p->stok > $p->min_stok)->count();
+
+        $pdf = Pdf::loadView('stock.monitor-pdf', compact(
+            'products',
+            'category',
+            'status',
+            'q',
+            'totalItems',
+            'totalQty',
+            'totalAsset',
+            'lowCount',
+            'outCount',
+            'safeCount'
+        ))->setPaper('a4', 'landscape');
+
+        $filename = 'pantau-stok';
+        if ($category) {
+            $filename .= '_kategori-' . Str::slug($category->name);
+        }
+        if ($status) {
+            $filename .= '_' . $status;
+        }
+        $filename .= '_' . date('Y-m-d') . '.pdf';
+
+        return $pdf->download($filename);
+    }
+
+    public function exportMonitorCsv(Request $request)
+    {
+        $categoryId = $request->input('category_id');
+        $status = $request->input('status');
+        $q = trim((string) $request->input('q', ''));
+
+        $query = Product::with('category')->where('is_active', true);
+
+        if ($categoryId) {
+            $query->where('category_id', $categoryId);
+        }
+
+        if ($status === 'out_of_stock') {
+            $query->where('stok', '<=', 0);
+        } elseif ($status === 'low') {
+            $query->whereColumn('stok', '<=', 'min_stok')->where('stok', '>', 0);
+        } elseif ($status === 'safe') {
+            $query->whereColumn('stok', '>', 'min_stok');
+        }
+
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('sku', 'like', "%{$q}%");
+            });
+        }
+
+        $products = $query->orderBy('name')->get();
+        $category = $categoryId ? Category::find($categoryId) : null;
+        $isAdmin = auth()->check() && auth()->user()->hasRole('admin');
+
+        $filename = 'pantau-stok';
+        if ($category) {
+            $filename .= '_kategori-' . Str::slug($category->name);
+        }
+        if ($status) {
+            $filename .= '_' . $status;
+        }
+        $filename .= '_' . date('Y-m-d') . '.csv';
+
+        $callback = function () use ($products, $isAdmin) {
+            $file = fopen('php://output', 'w');
+
+            // UTF-8 BOM untuk kompatibilitas Microsoft Excel
+            fputs($file, "\xEF\xBB\xBF");
+
+            $headers = [
+                'No',
+                'Kode SKU',
+                'Nama Produk',
+                'Kategori',
+                'Stok Saat Ini',
+                'Batas Min. Stok',
+                'Satuan',
+                'Status Stok',
+                'Harga Jual',
+            ];
+
+            if ($isAdmin) {
+                $headers[] = 'Harga Beli';
+                $headers[] = 'Total Nilai Modal';
+            }
+
+            fputcsv($file, $headers);
+
+            foreach ($products as $idx => $p) {
+                $statusLabel = 'Aman';
+                if ($p->stok <= 0) {
+                    $statusLabel = 'Habis';
+                } elseif ($p->stok <= $p->min_stok) {
+                    $statusLabel = 'Menipis';
+                }
+
+                $row = [
+                    $idx + 1,
+                    $p->sku,
+                    $p->name,
+                    $p->category?->name ?? '-',
+                    $p->stok,
+                    $p->min_stok,
+                    $p->satuan,
+                    $statusLabel,
+                    $p->harga_jual,
+                ];
+
+                if ($isAdmin) {
+                    $row[] = $p->harga_beli;
+                    $row[] = $p->stok * $p->harga_beli;
+                }
+
+                fputcsv($file, $row);
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
+    }
+
     public function adjust()
     {
         $data = request()->validate([

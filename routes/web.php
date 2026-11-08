@@ -95,6 +95,9 @@ Route::middleware(['auth', 'ensure-attended'])->group(function () {
         Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');
         Route::get('/sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
         Route::get('/sales/{sale}/receipt', [SaleController::class, 'receipt'])->name('sales.receipt');
+        Route::get('/stock/monitor', [StockController::class, 'monitor'])->name('stock.monitor');
+        Route::get('/stock/monitor/export/pdf', [StockController::class, 'exportMonitorPdf'])->name('stock.monitor.export.pdf');
+        Route::get('/stock/monitor/export/csv', [StockController::class, 'exportMonitorCsv'])->name('stock.monitor.export.csv');
         Route::get('/stock/low', [StockController::class, 'lowStock'])->name('stock.low');
     });
 
