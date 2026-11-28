@@ -177,4 +177,55 @@ class PosTerminalTest extends TestCase
             ->assertSet("cart.{$key}.diskon", 10000)
             ->assertSet("cart.{$key}.subtotal", 0);
     }
+
+    public function test_update_qty_recalculates_percent_discount_dynamically(): void
+    {
+        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-item-recalc@stockku.com', 'password' => 'password']);
+        $this->actingAs($user);
+        $product = $this->makeProduct(); // harga_jual: 5000
+        $key = 'p_'.$product->id;
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id) // qty 1, gross 5000
+            ->call('updateItemDiskon', $key, 10, 'percent') // 10% of 5000 = 500
+            ->assertSet("cart.{$key}.diskon", 500.0)
+            ->assertSet("cart.{$key}.subtotal", 4500.0)
+            ->call('updateQty', $key, 3) // qty 3, gross 15000 -> 10% of 15000 = 1500
+            ->assertSet("cart.{$key}.diskon", 1500.0)
+            ->assertSet("cart.{$key}.subtotal", 13500.0);
+    }
+
+    public function test_payment_persists_item_discounts_to_database(): void
+    {
+        $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => 'admin']);
+        $admin = User::create(['name' => 'Admin Owner', 'email' => 'admin-item-pos@stockku.com', 'password' => 'password']);
+        $admin->assignRole($role);
+        $this->actingAs($admin);
+
+        $product = $this->makeProduct(); // 5000
+        $key = 'p_'.$product->id;
+
+        $test = Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id)
+            ->call('updateQty', $key, 2) // gross: 10000
+            ->call('updateItemDiskon', $key, 1000, 'nominal') // net: 9000
+            ->set('bayar', 10000)
+            ->call('processPayment');
+
+        $this->assertNotNull($test->get('lastSaleId'));
+
+        $this->assertDatabaseHas('sale_items', [
+            'product_id' => $product->id,
+            'qty' => 2,
+            'harga' => 5000,
+            'diskon' => 1000,
+            'subtotal' => 9000,
+        ]);
+        $this->assertDatabaseHas('sales', [
+            'subtotal' => 9000,
+            'grand_total' => 9000,
+            'bayar' => 10000,
+            'kembalian' => 1000,
+        ]);
+    }
 }
