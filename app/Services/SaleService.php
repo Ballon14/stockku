@@ -46,8 +46,9 @@ class SaleService
                     ]);
                 }
 
-                $itemDiskon = max(0, (float) ($item['diskon'] ?? 0));
-                $itemSubtotal = max(0, ($product->harga_jual * $qty) - $itemDiskon);
+                $grossItemTotal = (float) $product->harga_jual * $qty;
+                $itemDiskon = min(max(0, (float) ($item['diskon'] ?? 0)), $grossItemTotal);
+                $itemSubtotal = max(0, $grossItemTotal - $itemDiskon);
 
                 $preparedItems[] = [
                     'product' => $product,

@@ -76,6 +76,11 @@
                 <td>{{ $item->qty }} x Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
                 <td class="right">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</td>
             </tr>
+            @if($item->diskon > 0)
+            <tr>
+                <td colspan="2" style="font-size: 9.5px; color: #333;">  Diskon Item: -Rp {{ number_format($item->diskon, 0, ',', '.') }}</td>
+            </tr>
+            @endif
         </table>
     </div>
     @endforeach

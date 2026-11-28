@@ -145,15 +145,68 @@
             {{-- Daftar Item Keranjang --}}
             <div class="flex-1 overflow-y-auto divide-y divide-slate-100 max-h-[35vh] lg:max-h-none">
                 @forelse($cart as $key => $item)
-                <div class="p-3.5 hover:bg-slate-50/50 transition-colors" wire:key="{{ $key }}">
+                <div class="p-3.5 hover:bg-slate-50/50 transition-colors" wire:key="{{ $key }}"
+                     x-data="{
+                        editDiskon: false,
+                        mode: 'nominal',
+                        val: {{ $item['diskon'] > 0 ? $item['diskon'] : 0 }},
+                        apply() {
+                            $wire.updateItemDiskon('{{ $key }}', Number(this.val || 0), this.mode);
+                            this.editDiskon = false;
+                        },
+                        applyPercent(pct) {
+                            $wire.updateItemDiskon('{{ $key }}', pct, 'percent');
+                            this.editDiskon = false;
+                        },
+                        clear() {
+                            this.val = 0;
+                            $wire.updateItemDiskon('{{ $key }}', 0, 'nominal');
+                            this.editDiskon = false;
+                        }
+                     }"
+                     x-effect="if (!editDiskon) { mode = 'nominal'; val = {{ $item['diskon'] > 0 ? $item['diskon'] : 0 }}; }">
                     <div class="flex items-start justify-between gap-2 mb-2">
                         <div class="min-w-0 flex-1">
                             <h5 class="text-sm font-bold text-slate-800 truncate leading-snug">{{ $item['name'] }}</h5>
-                            <span class="text-xs text-slate-400">@ Rp {{ number_format($item['harga'], 0, ',', '.') }}</span>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                <span class="text-xs text-slate-400">@ Rp {{ number_format($item['harga'], 0, ',', '.') }}</span>
+                                @if($item['diskon'] > 0)
+                                    <button type="button" @click="editDiskon = !editDiskon" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold hover:bg-rose-100 transition-colors" title="Ubah diskon item">
+                                        <span>Diskon -Rp {{ number_format($item['diskon'], 0, ',', '.') }}</span>
+                                    </button>
+                                @else
+                                    <button type="button" @click="editDiskon = !editDiskon; mode = 'nominal'; val = ''" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 text-[10px] font-semibold transition-colors" title="Tambah diskon item">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                                        <span>Diskon</span>
+                                    </button>
+                                @endif
+                            </div>
                         </div>
                         <button type="button" wire:click="removeItem('{{ $key }}')" class="p-1 rounded-lg text-slate-300 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
+                    </div>
+
+                    {{-- Inline Editor Diskon Item --}}
+                    <div x-show="editDiskon" x-cloak x-transition class="mb-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-1.5">
+                            <div class="flex rounded-lg border border-slate-200 bg-white p-0.5 shrink-0">
+                                <button type="button" @click="mode = 'nominal'; val = {{ $item['diskon'] > 0 ? $item['diskon'] : 0 }}" :class="mode === 'nominal' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'" class="px-2 py-1 rounded-md text-[11px] font-bold transition-colors">Rp</button>
+                                <button type="button" @click="mode = 'percent'; val = ''" :class="mode === 'percent' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-800'" class="px-2 py-1 rounded-md text-[11px] font-bold transition-colors">%</button>
+                            </div>
+                            <input type="number" x-model="val" @keydown.enter.prevent="apply()" min="0" :max="mode === 'percent' ? 100 : {{ $item['qty'] * $item['harga'] }}" placeholder="Nominal..." class="w-full min-w-0 px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+                            <button type="button" @click="apply()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors shrink-0">OK</button>
+                        </div>
+                        <div class="flex items-center justify-between gap-1">
+                            <div class="flex flex-wrap items-center gap-1">
+                                @foreach([5, 10, 15, 20, 50] as $pct)
+                                <button type="button" @click="applyPercent({{ $pct }})" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:border-indigo-300 hover:text-indigo-600 text-[10px] font-semibold text-slate-600 transition-colors">{{ $pct }}%</button>
+                                @endforeach
+                            </div>
+                            @if($item['diskon'] > 0)
+                            <button type="button" @click="clear()" class="text-[10px] font-bold text-rose-600 hover:text-rose-700 px-1.5 py-0.5 rounded hover:bg-rose-50 transition-colors shrink-0">Hapus</button>
+                            @endif
+                        </div>
                     </div>
 
                     {{-- Stepper Kuantitas & Subtotal Item --}}
@@ -164,6 +217,9 @@
                             <button type="button" wire:click="updateQty('{{ $key }}', {{ $item['qty'] + 1 }})" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 font-bold text-sm transition-colors">+</button>
                         </div>
                         <div class="text-right">
+                            @if($item['diskon'] > 0)
+                                <span class="text-[11px] text-slate-400 line-through block leading-none">Rp {{ number_format($item['qty'] * $item['harga'], 0, ',', '.') }}</span>
+                            @endif
                             <span class="text-sm font-bold text-slate-800">Rp {{ number_format($item['subtotal'], 0, ',', '.') }}</span>
                         </div>
                     </div>

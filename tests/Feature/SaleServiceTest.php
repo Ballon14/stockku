@@ -250,4 +250,47 @@ class SaleServiceTest extends TestCase
 
         $this->assertNull($sale->fresh()->catatan);
     }
+
+    public function test_create_sale_with_item_discount_caps_at_item_gross_and_renders_on_receipt(): void
+    {
+        Role::firstOrCreate(['name' => 'kasir']);
+        $user = $this->actingAsUser();
+        $user->assignRole('kasir');
+
+        $product1 = $this->makeProduct(stok: 5, hargaJual: 5000, name: 'Produk Diskon');
+        $product2 = $this->makeProduct(stok: 5, hargaJual: 4000, name: 'Produk Overdiskon');
+
+        $sale = app(SaleService::class)->createSale(
+            [
+                ['product_id' => $product1->id, 'qty' => 2, 'diskon' => 1500], // gross 10000 -> sub 8500
+                ['product_id' => $product2->id, 'qty' => 1, 'diskon' => 9999], // gross 4000 -> capped 4000 -> sub 0
+            ],
+            0,
+            10000
+        );
+
+        $this->assertDatabaseHas('sales', [
+            'id' => $sale->id,
+            'subtotal' => 8500,
+            'grand_total' => 8500,
+            'kembalian' => 1500,
+        ]);
+        $this->assertDatabaseHas('sale_items', [
+            'sale_id' => $sale->id,
+            'product_id' => $product1->id,
+            'diskon' => 1500,
+            'subtotal' => 8500,
+        ]);
+        $this->assertDatabaseHas('sale_items', [
+            'sale_id' => $sale->id,
+            'product_id' => $product2->id,
+            'diskon' => 4000,
+            'subtotal' => 0,
+        ]);
+
+        $receiptResponse = $this->actingAs($user)->get(route('sales.receipt', $sale));
+        $receiptResponse->assertOk();
+        $receiptResponse->assertSee('Diskon Item: -Rp 1.500');
+        $receiptResponse->assertSee('Diskon Item: -Rp 4.000');
+    }
 }

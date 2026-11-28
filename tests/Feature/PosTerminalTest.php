@@ -109,4 +109,72 @@ class PosTerminalTest extends TestCase
             ->assertSet('bayar', 5000)
             ->assertDontSee('Uang Pas');
     }
+
+    public function test_update_item_diskon_nominal_updates_subtotal_and_caps_at_gross(): void
+    {
+        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-item-nom@stockku.com', 'password' => 'password']);
+        $this->actingAs($user);
+        $product = $this->makeProduct(); // harga_jual: 5000
+        $key = 'p_'.$product->id;
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id)
+            ->call('updateQty', $key, 2) // gross: 10000
+            ->call('updateItemDiskon', $key, 2000, 'nominal')
+            ->assertSet("cart.{$key}.diskon", 2000)
+            ->assertSet("cart.{$key}.subtotal", 8000)
+            ->call('updateItemDiskon', $key, 15000, 'nominal')
+            ->assertSet("cart.{$key}.diskon", 10000)
+            ->assertSet("cart.{$key}.subtotal", 0);
+    }
+
+    public function test_update_item_diskon_percent_calculates_from_item_gross(): void
+    {
+        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-item-pct@stockku.com', 'password' => 'password']);
+        $this->actingAs($user);
+        $product = $this->makeProduct(); // harga_jual: 5000
+        $key = 'p_'.$product->id;
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id)
+            ->call('updateQty', $key, 2) // gross: 10000
+            ->call('updateItemDiskon', $key, 20, 'percent')
+            ->assertSet("cart.{$key}.diskon", 2000.0)
+            ->assertSet("cart.{$key}.subtotal", 8000.0)
+            ->call('updateItemDiskon', $key, 150, 'percent')
+            ->assertSet("cart.{$key}.diskon", 10000.0)
+            ->assertSet("cart.{$key}.subtotal", 0.0);
+    }
+
+    public function test_add_to_cart_preserves_item_discount_on_increment(): void
+    {
+        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-item-inc@stockku.com', 'password' => 'password']);
+        $this->actingAs($user);
+        $product = $this->makeProduct(); // harga_jual: 5000
+        $key = 'p_'.$product->id;
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id)
+            ->call('updateItemDiskon', $key, 1000, 'nominal')
+            ->call('addToCart', $product->id) // qty becomes 2, gross 10000
+            ->assertSet("cart.{$key}.qty", 2)
+            ->assertSet("cart.{$key}.diskon", 1000)
+            ->assertSet("cart.{$key}.subtotal", 9000);
+    }
+
+    public function test_update_qty_clamps_item_discount_when_gross_shrinks(): void
+    {
+        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-item-clamp@stockku.com', 'password' => 'password']);
+        $this->actingAs($user);
+        $product = $this->makeProduct(); // harga_jual: 5000
+        $key = 'p_'.$product->id;
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id)
+            ->call('updateQty', $key, 3) // gross 15000
+            ->call('updateItemDiskon', $key, 12000, 'nominal')
+            ->call('updateQty', $key, 2) // gross 10000
+            ->assertSet("cart.{$key}.diskon", 10000)
+            ->assertSet("cart.{$key}.subtotal", 0);
+    }
 }

@@ -107,7 +107,9 @@ class PosTerminal extends Component
         if (isset($this->cart[$key])) {
             if ($this->cart[$key]['qty'] < $product->stok) {
                 $this->cart[$key]['qty']++;
-                $this->cart[$key]['subtotal'] = $this->cart[$key]['qty'] * $this->cart[$key]['harga'];
+                $gross = $this->cart[$key]['qty'] * $this->cart[$key]['harga'];
+                $this->cart[$key]['diskon'] = min($this->cart[$key]['diskon'], $gross);
+                $this->cart[$key]['subtotal'] = max(0, $gross - $this->cart[$key]['diskon']);
             }
         } else {
             $this->cart[$key] = [
@@ -133,18 +135,29 @@ class PosTerminal extends Component
                 unset($this->cart[$key]);
             } elseif ($qty <= $this->cart[$key]['stok']) {
                 $this->cart[$key]['qty'] = $qty;
-                $this->cart[$key]['subtotal'] = max(0, ($qty * $this->cart[$key]['harga']) - $this->cart[$key]['diskon']);
+                $gross = $qty * $this->cart[$key]['harga'];
+                $this->cart[$key]['diskon'] = min($this->cart[$key]['diskon'], $gross);
+                $this->cart[$key]['subtotal'] = max(0, $gross - $this->cart[$key]['diskon']);
             }
         }
         $this->syncDiskonFromPersen();
         $this->saveCartToSession();
     }
 
-    public function updateItemDiskon(string $key, float $diskon)
+    public function updateItemDiskon(string $key, float $diskon, string $mode = 'nominal')
     {
         if (isset($this->cart[$key])) {
-            $this->cart[$key]['diskon'] = max(0, $diskon);
-            $this->cart[$key]['subtotal'] = max(0, ($this->cart[$key]['qty'] * $this->cart[$key]['harga']) - $this->cart[$key]['diskon']);
+            $gross = $this->cart[$key]['qty'] * $this->cart[$key]['harga'];
+
+            if ($mode === 'percent') {
+                $percent = max(0, min(100, $diskon));
+                $nominal = round($gross * $percent / 100);
+            } else {
+                $nominal = max(0, min($gross, $diskon));
+            }
+
+            $this->cart[$key]['diskon'] = $nominal;
+            $this->cart[$key]['subtotal'] = max(0, $gross - $nominal);
         }
         $this->syncDiskonFromPersen();
         $this->saveCartToSession();
@@ -256,8 +269,9 @@ class PosTerminal extends Component
                 continue;
             }
 
-            $itemDiskon = max(0, (float) ($item['diskon'] ?? 0));
             $qty = min(max(1, (int) ($item['qty'] ?? 1)), $product->stok);
+            $gross = (float) $product->harga_jual * $qty;
+            $itemDiskon = min(max(0, (float) ($item['diskon'] ?? 0)), $gross);
 
             $validated[$key] = [
                 'product_id' => $product->id,
@@ -266,7 +280,7 @@ class PosTerminal extends Component
                 'qty' => $qty,
                 'stok' => $product->stok,
                 'diskon' => $itemDiskon,
-                'subtotal' => max(0, ($product->harga_jual * $qty) - $itemDiskon),
+                'subtotal' => max(0, $gross - $itemDiskon),
             ];
         }
 
