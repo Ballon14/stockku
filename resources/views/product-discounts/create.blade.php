@@ -40,6 +40,7 @@
           selectedIds: @js($initialSelected),
           type: '{{ old('type', 'percent') }}',
           value: '{{ old('value', '') }}',
+          minQty: '{{ old('min_qty', 1) }}',
           productsMeta: @js($productsMeta),
           matchesFilter(id) {
               const meta = this.productsMeta[id];
@@ -231,6 +232,28 @@
                         </div>
                     </template>
                 </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">
+                    Minimal Pembelian (Qty) <span class="text-rose-500">*</span>
+                </label>
+                <div class="relative">
+                    <input type="number" name="min_qty" x-model="minQty" min="1" step="1" required placeholder="1"
+                        class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border-slate-200 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-indigo-200">
+                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">unit</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                    @foreach([1, 2, 3, 5, 10] as $qtyPreset)
+                        <button type="button" @click="minQty = '{{ $qtyPreset }}'"
+                            :class="Number(minQty) === {{ $qtyPreset }} ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 hover:bg-indigo-50 border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700'"
+                            class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors">
+                            {{ $qtyPreset === 1 ? 'Min. 1 (Langsung)' : 'Min. ' . $qtyPreset . ' unit' }}
+                        </button>
+                    @endforeach
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Ketat: diskon hanya bisa diterapkan (otomatis maupun manual) jika jumlah pembelian mencapai batas ini.</p>
+                @error('min_qty') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">

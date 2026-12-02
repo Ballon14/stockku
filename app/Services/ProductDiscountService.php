@@ -130,6 +130,7 @@ class ProductDiscountService
             'name' => $name !== '' ? $name : null,
             'type' => $type,
             'value' => $value,
+            'min_qty' => max(1, (int) ($data['min_qty'] ?? 1)),
             'start_date' => ! empty($data['start_date']) ? $data['start_date'] : null,
             'end_date' => ! empty($data['end_date']) ? $data['end_date'] : null,
             'is_active' => (bool) ($data['is_active'] ?? false),

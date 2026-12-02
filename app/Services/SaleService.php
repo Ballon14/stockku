@@ -32,7 +32,7 @@ class SaleService
             $preparedItems = [];
 
             foreach ($items as $item) {
-                $product = Product::with('category')->lockForUpdate()->find($item['product_id']);
+                $product = Product::with(['category', 'activeDiscount'])->lockForUpdate()->find($item['product_id']);
 
                 if (! $product || ! $product->is_active || ! $product->category?->is_active) {
                     throw ValidationException::withMessages(['items' => 'Produk tidak ditemukan atau tidak aktif.']);
@@ -48,6 +48,13 @@ class SaleService
 
                 $grossItemTotal = (float) $product->harga_jual * $qty;
                 $itemDiskon = min(max(0, (float) ($item['diskon'] ?? 0)), $grossItemTotal);
+
+                if ($product->activeDiscount && $qty < $product->activeDiscount->effectiveMinQty() && $itemDiskon > 0) {
+                    throw ValidationException::withMessages([
+                        'items' => "Diskon {$product->name} hanya berlaku untuk pembelian minimal {$product->activeDiscount->effectiveMinQty()} {$product->satuan}.",
+                    ]);
+                }
+
                 $itemSubtotal = max(0, $grossItemTotal - $itemDiskon);
 
                 $preparedItems[] = [

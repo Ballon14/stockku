@@ -20,6 +20,9 @@
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
                             {{ $discount->formattedBadge() }}
                         </span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $discount->effectiveMinQty() > 1 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                            Min. {{ $discount->effectiveMinQty() }} {{ $product->satuan }}
+                        </span>
                     </div>
                     <p class="font-mono text-xs text-slate-400 mt-0.5">{{ $product->sku }} · {{ $product->category?->name ?? 'Umum' }}</p>
                     @if($discount->name)
@@ -127,6 +130,9 @@
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
                                 {{ $discount->formattedBadge() }}
+                            </span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold {{ $discount->effectiveMinQty() > 1 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                                Min. {{ $discount->effectiveMinQty() }} {{ $product->satuan }}
                             </span>
                             <span class="text-xs text-slate-500">(-Rp {{ number_format($potongan, 0, ',', '.') }}/{{ $product->satuan }})</span>
                         </div>

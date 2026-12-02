@@ -277,4 +277,99 @@ class ProductDiscountTest extends TestCase
             'subtotal' => 17000,
         ]);
     }
+
+    public function test_pos_strictly_blocks_discount_until_min_qty_threshold_is_reached(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $this->actingAs($admin);
+
+        $product = $this->makeProduct(10000);
+        $key = 'p_'.$product->id;
+
+        ProductDiscount::create([
+            'product_id' => $product->id,
+            'name' => 'Grosir Min 3',
+            'type' => 'percent',
+            'value' => 10,
+            'min_qty' => 3,
+            'is_active' => true,
+        ]);
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id) // qty 1 < 3
+            ->assertSet("cart.{$key}.diskon", 0.0)
+            ->assertSet("cart.{$key}.subtotal", 10000.0)
+            ->assertSee('Min. 3 unit (kurang 2 lagi)')
+            // Manual discount attempt while qty < min_qty must stay blocked
+            ->call('updateItemDiskon', $key, 2000, 'nominal')
+            ->assertSet("cart.{$key}.diskon", 0.0)
+            ->assertSet("cart.{$key}.subtotal", 10000.0)
+            // Qty 2 still < 3
+            ->call('updateQty', $key, 2)
+            ->assertSet("cart.{$key}.diskon", 0.0)
+            ->assertSet("cart.{$key}.subtotal", 20000.0)
+            ->assertSee('Min. 3 unit (kurang 1 lagi)')
+            // Qty 3 >= 3 -> discount unlocks and applies automatically (10% of 30000 = 3000)
+            ->call('updateQty', $key, 3)
+            ->assertSet("cart.{$key}.diskon", 3000.0)
+            ->assertSet("cart.{$key}.subtotal", 27000.0)
+            // Reducing qty back below threshold immediately resets discount to 0
+            ->call('updateQty', $key, 2)
+            ->assertSet("cart.{$key}.diskon", 0.0)
+            ->assertSet("cart.{$key}.subtotal", 20000.0);
+    }
+
+    public function test_sale_service_rejects_item_discount_below_min_qty_threshold(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $this->actingAs($admin);
+
+        $product = $this->makeProduct(10000);
+
+        ProductDiscount::create([
+            'product_id' => $product->id,
+            'name' => 'Min 4 Unit',
+            'type' => 'nominal',
+            'value' => 1000,
+            'min_qty' => 4,
+            'is_active' => true,
+        ]);
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+
+        app(\App\Services\SaleService::class)->createSale(
+            [['product_id' => $product->id, 'qty' => 2, 'diskon' => 2000]],
+            0,
+            50000
+        );
+    }
+
+    public function test_admin_can_store_and_update_min_qty_on_discount_pages(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $this->actingAs($admin);
+
+        $product = $this->makeProduct(10000);
+
+        $this->post(route('product-discounts.store'), [
+            'product_ids' => [$product->id],
+            'name' => 'Promo Grosir',
+            'type' => 'nominal',
+            'value' => 1000,
+            'min_qty' => 5,
+            'is_active' => '1',
+        ])->assertRedirect(route('product-discounts.index'));
+
+        $this->assertDatabaseHas('product_discounts', [
+            'product_id' => $product->id,
+            'min_qty' => 5,
+        ]);
+
+        $this->post(route('product-discounts.store'), [
+            'product_ids' => [$product->id],
+            'type' => 'nominal',
+            'value' => 1000,
+            'min_qty' => 0,
+        ])->assertSessionHasErrors('min_qty');
+    }
 }

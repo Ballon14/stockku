@@ -24,6 +24,7 @@
      x-data="{
         type: '{{ old('type', $productDiscount->type) }}',
         value: '{{ old('value', (float) $productDiscount->value) }}',
+        minQty: '{{ old('min_qty', $productDiscount->effectiveMinQty()) }}',
         hargaJual: {{ (float) $product->harga_jual }},
         hargaBeli: {{ (float) $product->harga_beli }},
         get potongan() {
@@ -105,6 +106,26 @@
             <div x-show="hargaPromo < hargaBeli" x-cloak class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
                 <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
                 <span>Perhatian: Harga setelah diskon (<strong x-text="formatRp(hargaPromo)"></strong>) lebih rendah dari harga beli modal (Rp {{ number_format($product->harga_beli, 0, ',', '.') }}).</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Minimal Pembelian (Qty) <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                    <input type="number" name="min_qty" x-model="minQty" min="1" step="1" required
+                        class="w-full pl-3.5 pr-16 py-2.5 rounded-xl border-slate-200 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-indigo-200">
+                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">{{ $product->satuan }}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                    @foreach([1, 2, 3, 5, 10] as $qtyPreset)
+                        <button type="button" @click="minQty = '{{ $qtyPreset }}'"
+                            :class="Number(minQty) === {{ $qtyPreset }} ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 hover:bg-indigo-50 border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700'"
+                            class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors">
+                            {{ $qtyPreset === 1 ? 'Min. 1 (Langsung)' : 'Min. ' . $qtyPreset . ' ' . $product->satuan }}
+                        </button>
+                    @endforeach
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Ketat: diskon hanya berlaku setelah jumlah pembelian mencapai minimal <strong x-text="minQty || 1"></strong> {{ $product->satuan }}.</p>
+                @error('min_qty') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

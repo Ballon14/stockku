@@ -115,18 +115,18 @@ class PosTerminal extends Component
 
             $diskonType = 'nominal';
             $diskonPersen = 0;
-            $diskonUnit = 0;
+            $promoType = null;
+            $promoValue = 0.0;
+            $promoMinQty = 1;
             $promoName = null;
 
             if ($activeDiscount) {
                 $promoName = $activeDiscount->name ?: 'Diskon Produk';
-                if ($activeDiscount->type === 'percent') {
-                    $diskonType = 'persen';
-                    $diskonPersen = (float) $activeDiscount->value;
-                } else {
-                    $diskonType = 'nominal_unit';
-                    $diskonUnit = (float) $activeDiscount->value;
-                }
+                $promoType = $activeDiscount->type;
+                $promoValue = (float) $activeDiscount->value;
+                $promoMinQty = $activeDiscount->effectiveMinQty();
+                $diskonType = $promoType === 'percent' ? 'persen' : 'nominal_unit';
+                $diskonPersen = $promoType === 'percent' ? $promoValue : 0;
             }
 
             $this->cart[$key] = $this->recalculateCartItem([
@@ -138,8 +138,12 @@ class PosTerminal extends Component
                 'diskon' => 0,
                 'diskon_type' => $diskonType,
                 'diskon_persen' => $diskonPersen,
-                'diskon_unit' => $diskonUnit,
+                'diskon_unit' => 0,
+                'promo_type' => $promoType,
+                'promo_value' => $promoValue,
+                'promo_min_qty' => $promoMinQty,
                 'promo_name' => $promoName,
+                'promo_override' => false,
                 'subtotal' => $harga,
             ]);
         }
@@ -166,11 +170,22 @@ class PosTerminal extends Component
     public function updateItemDiskon(string $key, float|int $diskon, string $mode = 'nominal')
     {
         if (isset($this->cart[$key])) {
+            $minQty = max(1, (int) ($this->cart[$key]['promo_min_qty'] ?? 1));
+            if (! empty($this->cart[$key]['promo_type']) && $this->cart[$key]['qty'] < $minQty) {
+                $this->cart[$key]['diskon'] = 0.0;
+                $this->cart[$key]['subtotal'] = (float) $this->cart[$key]['qty'] * (float) $this->cart[$key]['harga'];
+                session()->flash('pos-error', "Diskon {$this->cart[$key]['name']} baru dapat diberikan setelah pembelian minimal {$minQty} unit.");
+                $this->syncDiskonFromPersen();
+                $this->saveCartToSession();
+
+                return;
+            }
+
             $gross = $this->cart[$key]['qty'] * $this->cart[$key]['harga'];
             $val = max(0, (float) $diskon);
 
             $this->cart[$key]['diskon_unit'] = 0;
-            $this->cart[$key]['promo_name'] = null;
+            $this->cart[$key]['promo_override'] = true;
 
             if ($mode === 'percent' || $mode === 'persen') {
                 $percent = min(100, $val);
@@ -261,13 +276,41 @@ class PosTerminal extends Component
 
     private function recalculateCartItem(array $item): array
     {
-        $gross = (float) $item['qty'] * (float) $item['harga'];
+        $qty = max(1, (int) ($item['qty'] ?? 1));
+        $harga = (float) ($item['harga'] ?? 0);
+        $gross = $qty * $harga;
+        $minQty = max(1, (int) ($item['promo_min_qty'] ?? 1));
+
+        if (! empty($item['promo_type']) && $qty < $minQty) {
+            $item['diskon'] = 0.0;
+            $item['subtotal'] = $gross;
+
+            return $item;
+        }
+
+        if (! empty($item['promo_type']) && empty($item['promo_override'])) {
+            if ($item['promo_type'] === 'percent') {
+                $pct = min(100, max(0, (float) ($item['promo_value'] ?? 0)));
+                $item['diskon_type'] = 'persen';
+                $item['diskon_persen'] = $pct;
+                $item['diskon'] = round($gross * $pct / 100);
+            } else {
+                $unitVal = max(0, (float) ($item['promo_value'] ?? 0));
+                $item['diskon_type'] = 'nominal_unit';
+                $item['diskon'] = min($gross, $unitVal * $qty);
+                $item['diskon_persen'] = $gross > 0 ? round(($item['diskon'] / $gross) * 100) : 0;
+            }
+            $item['subtotal'] = max(0, $gross - $item['diskon']);
+
+            return $item;
+        }
+
         $diskonType = $item['diskon_type'] ?? 'nominal';
 
         if ($diskonType === 'persen' && ($item['diskon_persen'] ?? 0) > 0) {
             $item['diskon'] = round($gross * (float) $item['diskon_persen'] / 100);
         } elseif ($diskonType === 'nominal_unit' && ($item['diskon_unit'] ?? 0) > 0) {
-            $item['diskon'] = min($gross, (float) $item['diskon_unit'] * (int) $item['qty']);
+            $item['diskon'] = min($gross, (float) $item['diskon_unit'] * $qty);
             $item['diskon_persen'] = $gross > 0 ? round(($item['diskon'] / $gross) * 100) : 0;
         } else {
             $item['diskon'] = min(max(0, (float) ($item['diskon'] ?? 0)), $gross);
@@ -320,7 +363,7 @@ class PosTerminal extends Component
         $validated = [];
 
         foreach ($data['cart'] as $key => $item) {
-            $product = Product::with('category')->find($item['product_id'] ?? null);
+            $product = Product::with(['category', 'activeDiscount'])->find($item['product_id'] ?? null);
 
             if (! $product || ! $product->is_active || ! $product->category?->is_active || $product->stok <= 0) {
                 continue;
@@ -335,6 +378,7 @@ class PosTerminal extends Component
             };
             $diskonPersen = min(100, max(0, (float) ($item['diskon_persen'] ?? 0)));
             $diskonUnit = max(0, (float) ($item['diskon_unit'] ?? 0));
+            $activeDiscount = $product->activeDiscount;
 
             $validated[$key] = $this->recalculateCartItem([
                 'product_id' => $product->id,
@@ -346,7 +390,11 @@ class PosTerminal extends Component
                 'diskon_type' => $diskonType,
                 'diskon_persen' => $diskonPersen,
                 'diskon_unit' => $diskonUnit,
-                'promo_name' => $item['promo_name'] ?? null,
+                'promo_type' => $activeDiscount?->type,
+                'promo_value' => $activeDiscount ? (float) $activeDiscount->value : 0.0,
+                'promo_min_qty' => $activeDiscount ? $activeDiscount->effectiveMinQty() : 1,
+                'promo_name' => $activeDiscount ? ($activeDiscount->name ?: 'Diskon Produk') : null,
+                'promo_override' => (bool) ($item['promo_override'] ?? false),
                 'subtotal' => 0,
             ]);
         }

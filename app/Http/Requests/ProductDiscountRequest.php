@@ -18,6 +18,7 @@ class ProductDiscountRequest extends FormRequest
             'name' => ['nullable', 'string', 'max:120'],
             'type' => ['required', 'in:percent,nominal'],
             'value' => ['required', 'numeric', 'gt:0'],
+            'min_qty' => ['nullable', 'integer', 'min:1', 'max:999999'],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'is_active' => ['nullable', 'boolean'],
@@ -50,6 +51,8 @@ class ProductDiscountRequest extends FormRequest
             'value.required' => 'Nilai diskon wajib diisi.',
             'value.numeric' => 'Nilai diskon harus berupa angka.',
             'value.gt' => 'Nilai diskon harus lebih dari 0.',
+            'min_qty.integer' => 'Minimal pembelian harus berupa bilangan bulat.',
+            'min_qty.min' => 'Minimal pembelian minimal 1 unit.',
             'end_date.after_or_equal' => 'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
         ];
     }

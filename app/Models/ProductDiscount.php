@@ -14,6 +14,7 @@ class ProductDiscount extends Model
         'name',
         'type',
         'value',
+        'min_qty',
         'start_date',
         'end_date',
         'is_active',
@@ -21,6 +22,7 @@ class ProductDiscount extends Model
 
     protected $casts = [
         'value' => 'decimal:2',
+        'min_qty' => 'integer',
         'start_date' => 'date',
         'end_date' => 'date',
         'is_active' => 'boolean',
@@ -68,6 +70,21 @@ class ProductDiscount extends Model
         return $this->statusKey($today) === 'active';
     }
 
+    public function effectiveMinQty(): int
+    {
+        return max(1, (int) ($this->min_qty ?? 1));
+    }
+
+    public function isQualifiedForQty(int $qty): bool
+    {
+        return $qty >= $this->effectiveMinQty();
+    }
+
+    public function remainingQtyForDiscount(int $qty): int
+    {
+        return max(0, $this->effectiveMinQty() - max(0, $qty));
+    }
+
     public function calculateUnitDiscount(float $unitPrice): float
     {
         $unitPrice = max(0, $unitPrice);
@@ -84,6 +101,10 @@ class ProductDiscount extends Model
     public function calculateTotalDiscount(float $unitPrice, int $qty): float
     {
         $qty = max(1, $qty);
+        if (! $this->isQualifiedForQty($qty)) {
+            return 0.0;
+        }
+
         $gross = max(0, $unitPrice) * $qty;
 
         if ($this->type === 'percent') {
