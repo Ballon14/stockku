@@ -207,13 +207,23 @@
                                         <svg class="w-3 h-3 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                                         <span>Min. {{ $minQtyPromo }} unit (kurang {{ $minQtyPromo - $item['qty'] }} lagi)</span>
                                     </span>
+                                @elseif($item['diskon'] > 0 && ! empty($item['promo_type']) && empty($item['promo_override']))
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold" title="Diskon otomatis dari pengaturan Diskon Produk (Min. {{ $minQtyPromo }} unit)">
+                                        <svg class="w-3 h-3 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                                        @if(!empty($item['promo_name']))
+                                            <span class="text-rose-700">{{ $item['promo_name'] }}:</span>
+                                        @endif
+                                        <span>-Rp {{ number_format($item['diskon'], 0, ',', '.') }}</span>
+                                        @if(($item['promo_type'] ?? '') === 'percent' && ($item['promo_value'] ?? 0) > 0)
+                                            <span class="text-rose-400 font-normal">({{ rtrim(rtrim(number_format((float) $item['promo_value'], 2, '.', ''), '0'), '.') }}%)</span>
+                                        @elseif(($item['promo_type'] ?? '') === 'nominal' && ($item['promo_value'] ?? 0) > 0 && $item['qty'] > 1)
+                                            <span class="text-rose-400 font-normal">(Rp {{ number_format((float) $item['promo_value'], 0, ',', '.') }}/unit)</span>
+                                        @endif
+                                    </span>
                                 @elseif($item['diskon'] > 0)
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
                                         <button type="button" @click="editDiskon = !editDiskon" class="hover:underline flex items-center gap-1" title="Klik untuk mengubah diskon item">
                                             <svg class="w-3 h-3 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-                                            @if(!empty($item['promo_name']))
-                                                <span class="text-rose-700">{{ $item['promo_name'] }}:</span>
-                                            @endif
                                             <span>-Rp {{ number_format($item['diskon'], 0, ',', '.') }}</span>
                                             @if(($item['diskon_type'] ?? 'nominal') === 'persen' && ($item['diskon_persen'] ?? 0) > 0)
                                                 <span class="text-rose-400 font-normal">({{ $item['diskon_persen'] }}%)</span>
@@ -283,10 +293,16 @@
 
                     {{-- Stepper Kuantitas & Subtotal Item --}}
                     <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
-                            <button type="button" wire:click="updateQty('{{ $key }}', {{ max(0, $item['qty'] - 1) }})" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 font-bold text-sm transition-colors">−</button>
-                            <input type="number" wire:change="updateQty('{{ $key }}', $event.target.value)" value="{{ $item['qty'] }}" min="1" max="{{ $item['stok'] }}" class="w-12 text-center text-xs font-bold text-slate-800 py-1 border-0 focus:ring-0">
-                            <button type="button" wire:click="updateQty('{{ $key }}', {{ $item['qty'] + 1 }})" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 font-bold text-sm transition-colors">+</button>
+                        <div class="inline-flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                            <button type="button" wire:click="updateQty('{{ $key }}', {{ max(0, $item['qty'] - 1) }})" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 font-bold text-sm transition-colors" title="Kurangi jumlah">−</button>
+                            <input type="number"
+                                   wire:change="updateQty('{{ $key }}', $event.target.value)"
+                                   value="{{ $item['qty'] }}"
+                                   x-effect="$el.value = {{ (int) $item['qty'] }}"
+                                   min="1"
+                                   max="{{ $item['stok'] }}"
+                                   class="w-12 px-1 py-1 text-center text-xs font-bold text-slate-800 bg-white border-0 border-x border-slate-200 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none">
+                            <button type="button" wire:click="updateQty('{{ $key }}', {{ $item['qty'] + 1 }})" {{ $item['qty'] >= $item['stok'] ? 'disabled' : '' }} class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-sm transition-colors" title="Tambah jumlah">+</button>
                         </div>
                         <div class="text-right">
                             @if($item['diskon'] > 0)
@@ -332,12 +348,12 @@
                         <span class="text-slate-500">Diskon Transaksi</span>
                         <div class="flex items-center gap-1.5">
                             <div class="relative w-24">
-                                <input type="number" wire:model.live="diskon" min="0" placeholder="0" class="w-full text-right py-1 pl-4 pr-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500">
-                                <span class="absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">Rp</span>
+                                <input type="number" wire:model.live="diskon" min="0" placeholder="0" class="w-full text-right py-1 pl-6 pr-2 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500 [appearance:textfield] [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none">
+                                <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">Rp</span>
                             </div>
                             <div class="relative w-16">
-                                <input type="number" wire:model.live="diskonPersen" min="0" max="100" placeholder="0" class="w-full text-right py-1 pl-1 pr-4 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500">
-                                <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">%</span>
+                                <input type="number" wire:model.live="diskonPersen" min="0" max="100" placeholder="0" class="w-full text-right py-1 pl-2 pr-5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500 [appearance:textfield] [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none">
+                                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">%</span>
                             </div>
                         </div>
                     </div>
