@@ -97,7 +97,7 @@ class PosTerminal extends Component
 
     public function addToCart(int $productId)
     {
-        $product = Product::find($productId);
+        $product = Product::with('activeDiscount')->find($productId);
         if (! $product || $product->stok <= 0) {
             return;
         }
@@ -107,26 +107,41 @@ class PosTerminal extends Component
         if (isset($this->cart[$key])) {
             if ($this->cart[$key]['qty'] < $product->stok) {
                 $this->cart[$key]['qty']++;
-                $gross = $this->cart[$key]['qty'] * $this->cart[$key]['harga'];
-                if (($this->cart[$key]['diskon_type'] ?? 'nominal') === 'persen' && ($this->cart[$key]['diskon_persen'] ?? 0) > 0) {
-                    $this->cart[$key]['diskon'] = round($gross * $this->cart[$key]['diskon_persen'] / 100);
-                } else {
-                    $this->cart[$key]['diskon'] = min($this->cart[$key]['diskon'] ?? 0, $gross);
-                }
-                $this->cart[$key]['subtotal'] = max(0, $gross - $this->cart[$key]['diskon']);
+                $this->cart[$key] = $this->recalculateCartItem($this->cart[$key]);
             }
         } else {
-            $this->cart[$key] = [
+            $harga = (float) $product->harga_jual;
+            $activeDiscount = $product->activeDiscount;
+
+            $diskonType = 'nominal';
+            $diskonPersen = 0;
+            $diskonUnit = 0;
+            $promoName = null;
+
+            if ($activeDiscount) {
+                $promoName = $activeDiscount->name ?: 'Diskon Produk';
+                if ($activeDiscount->type === 'percent') {
+                    $diskonType = 'persen';
+                    $diskonPersen = (float) $activeDiscount->value;
+                } else {
+                    $diskonType = 'nominal_unit';
+                    $diskonUnit = (float) $activeDiscount->value;
+                }
+            }
+
+            $this->cart[$key] = $this->recalculateCartItem([
                 'product_id' => $product->id,
                 'name' => $product->name,
-                'harga' => (float) $product->harga_jual,
+                'harga' => $harga,
                 'qty' => 1,
                 'stok' => $product->stok,
                 'diskon' => 0,
-                'diskon_type' => 'nominal',
-                'diskon_persen' => 0,
-                'subtotal' => (float) $product->harga_jual,
-            ];
+                'diskon_type' => $diskonType,
+                'diskon_persen' => $diskonPersen,
+                'diskon_unit' => $diskonUnit,
+                'promo_name' => $promoName,
+                'subtotal' => $harga,
+            ]);
         }
 
         $this->search = '';
@@ -141,13 +156,7 @@ class PosTerminal extends Component
                 unset($this->cart[$key]);
             } elseif ($qty <= $this->cart[$key]['stok']) {
                 $this->cart[$key]['qty'] = $qty;
-                $gross = $qty * $this->cart[$key]['harga'];
-                if (($this->cart[$key]['diskon_type'] ?? 'nominal') === 'persen' && ($this->cart[$key]['diskon_persen'] ?? 0) > 0) {
-                    $this->cart[$key]['diskon'] = round($gross * $this->cart[$key]['diskon_persen'] / 100);
-                } else {
-                    $this->cart[$key]['diskon'] = min($this->cart[$key]['diskon'] ?? 0, $gross);
-                }
-                $this->cart[$key]['subtotal'] = max(0, $gross - $this->cart[$key]['diskon']);
+                $this->cart[$key] = $this->recalculateCartItem($this->cart[$key]);
             }
         }
         $this->syncDiskonFromPersen();
@@ -159,6 +168,9 @@ class PosTerminal extends Component
         if (isset($this->cart[$key])) {
             $gross = $this->cart[$key]['qty'] * $this->cart[$key]['harga'];
             $val = max(0, (float) $diskon);
+
+            $this->cart[$key]['diskon_unit'] = 0;
+            $this->cart[$key]['promo_name'] = null;
 
             if ($mode === 'percent' || $mode === 'persen') {
                 $percent = min(100, $val);
@@ -247,6 +259,25 @@ class PosTerminal extends Component
         return (string) config('stockku.qris_code', '');
     }
 
+    private function recalculateCartItem(array $item): array
+    {
+        $gross = (float) $item['qty'] * (float) $item['harga'];
+        $diskonType = $item['diskon_type'] ?? 'nominal';
+
+        if ($diskonType === 'persen' && ($item['diskon_persen'] ?? 0) > 0) {
+            $item['diskon'] = round($gross * (float) $item['diskon_persen'] / 100);
+        } elseif ($diskonType === 'nominal_unit' && ($item['diskon_unit'] ?? 0) > 0) {
+            $item['diskon'] = min($gross, (float) $item['diskon_unit'] * (int) $item['qty']);
+            $item['diskon_persen'] = $gross > 0 ? round(($item['diskon'] / $gross) * 100) : 0;
+        } else {
+            $item['diskon'] = min(max(0, (float) ($item['diskon'] ?? 0)), $gross);
+        }
+
+        $item['subtotal'] = max(0, $gross - $item['diskon']);
+
+        return $item;
+    }
+
     private function syncDiskonFromPersen(): void
     {
         if ((float) $this->diskonPersen > 0) {
@@ -296,27 +327,28 @@ class PosTerminal extends Component
             }
 
             $qty = min(max(1, (int) ($item['qty'] ?? 1)), $product->stok);
-            $gross = (float) $product->harga_jual * $qty;
-            $diskonType = in_array($item['diskon_type'] ?? null, ['percent', 'persen'], true) ? 'persen' : 'nominal';
+            $rawType = $item['diskon_type'] ?? 'nominal';
+            $diskonType = match ($rawType) {
+                'percent', 'persen' => 'persen',
+                'nominal_unit' => 'nominal_unit',
+                default => 'nominal',
+            };
             $diskonPersen = min(100, max(0, (float) ($item['diskon_persen'] ?? 0)));
+            $diskonUnit = max(0, (float) ($item['diskon_unit'] ?? 0));
 
-            if ($diskonType === 'persen' && $diskonPersen > 0) {
-                $itemDiskon = round($gross * $diskonPersen / 100);
-            } else {
-                $itemDiskon = min(max(0, (float) ($item['diskon'] ?? 0)), $gross);
-            }
-
-            $validated[$key] = [
+            $validated[$key] = $this->recalculateCartItem([
                 'product_id' => $product->id,
                 'name' => $product->name,
                 'harga' => (float) $product->harga_jual,
                 'qty' => $qty,
                 'stok' => $product->stok,
-                'diskon' => $itemDiskon,
+                'diskon' => max(0, (float) ($item['diskon'] ?? 0)),
                 'diskon_type' => $diskonType,
                 'diskon_persen' => $diskonPersen,
-                'subtotal' => max(0, $gross - $itemDiskon),
-            ];
+                'diskon_unit' => $diskonUnit,
+                'promo_name' => $item['promo_name'] ?? null,
+                'subtotal' => 0,
+            ]);
         }
 
         $this->cart = $validated;
@@ -379,7 +411,7 @@ class PosTerminal extends Component
     {
         $categories = \App\Models\Category::where('is_active', true)->orderBy('name')->get();
 
-        $query = Product::with('category')
+        $query = Product::with(['category', 'activeDiscount'])
             ->where('is_active', true)
             ->whereHas('category', fn($q) => $q->where('is_active', true))
             ->where('stok', '>', 0);

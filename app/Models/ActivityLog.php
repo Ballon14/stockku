@@ -41,6 +41,10 @@ class ActivityLog extends Model
             'product.delete' => 'Hapus Produk',
             'product.import' => 'Impor Produk',
             'product.sync_price' => 'Sinkron Harga',
+            'discount.assign' => 'Tetapkan Diskon',
+            'discount.update' => 'Ubah Diskon',
+            'discount.toggle_active' => 'Status Diskon',
+            'discount.delete' => 'Hapus Diskon',
             'stock.adjust' => 'Penyesuaian Stok',
 
             // Kategori

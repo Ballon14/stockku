@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductDiscountController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\PurchaseReturnController;
@@ -42,6 +43,8 @@ Route::middleware(['auth', 'ensure-attended'])->group(function () {
         Route::post('/products/import', [ProductController::class, 'importCsv'])->name('products.import');
         Route::get('/products/generate-sku', [ProductController::class, 'generateSku'])->name('products.generate-sku');
         Route::resource('products', ProductController::class);
+        Route::resource('product-discounts', ProductDiscountController::class)->except(['show']);
+        Route::post('/product-discounts/{productDiscount}/toggle-active', [ProductDiscountController::class, 'toggleActive'])->name('product-discounts.toggle-active');
         Route::resource('shifts', App\Http\Controllers\ShiftController::class)->except('show');
         Route::get('/holidays', [\App\Http\Controllers\HolidayController::class, 'index'])->name('holidays.index');
         Route::post('/holidays/weekly', [\App\Http\Controllers\HolidayController::class, 'updateWeekly'])->name('holidays.update-weekly');

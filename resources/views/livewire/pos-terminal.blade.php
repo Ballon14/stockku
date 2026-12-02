@@ -76,15 +76,27 @@
             <div class="flex-1 overflow-y-auto p-4 max-h-[50vh] lg:max-h-none">
                 <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-3 gap-3">
                     @forelse($products as $product)
-                    <button type="button" wire:click="addToCart({{ $product->id }})" class="group text-left p-3.5 bg-white rounded-2xl border border-slate-100 hover:border-indigo-400 hover:shadow-md transition-all flex flex-col justify-between active:scale-[0.98] relative overflow-hidden">
+                    @php
+                        $promo = $product->activeDiscount;
+                        $hargaNormal = (float) $product->harga_jual;
+                        $hargaPromo = $promo ? $promo->discountedUnitPrice($hargaNormal) : $hargaNormal;
+                    @endphp
+                    <button type="button" wire:click="addToCart({{ $product->id }})" class="group text-left p-3.5 bg-white rounded-2xl border {{ $promo ? 'border-rose-200 hover:border-rose-400' : 'border-slate-100 hover:border-indigo-400' }} hover:shadow-md transition-all flex flex-col justify-between active:scale-[0.98] relative overflow-hidden">
                         {{-- Top: Kategori & Stok Badge --}}
                         <div class="flex items-center justify-between gap-1 w-full mb-2">
                             <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider truncate max-w-[100px]">
                                 {{ $product->category?->name ?: 'Umum' }}
                             </span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 {{ $product->stok <= $product->min_stok ? 'bg-amber-100 text-amber-700' : 'bg-emerald-50 text-emerald-700 border border-emerald-100' }}">
-                                Stok: {{ $product->stok }}
-                            </span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                @if($promo)
+                                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-500 text-white shadow-xs">
+                                    {{ $promo->formattedBadge() }}
+                                </span>
+                                @endif
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $product->stok <= $product->min_stok ? 'bg-amber-100 text-amber-700' : 'bg-emerald-50 text-emerald-700 border border-emerald-100' }}">
+                                    Stok: {{ $product->stok }}
+                                </span>
+                            </div>
                         </div>
 
                         {{-- Middle: Nama Produk --}}
@@ -98,8 +110,13 @@
                         {{-- Bottom: Harga & Action Icon --}}
                         <div class="pt-2 border-t border-slate-50 flex items-center justify-between w-full">
                             <div>
-                                <span class="text-xs text-slate-400 block -mb-0.5 font-normal">Harga</span>
-                                <span class="text-sm font-black text-indigo-600">Rp {{ number_format($product->harga_jual, 0, ',', '.') }}</span>
+                                @if($promo)
+                                    <span class="text-[11px] text-slate-400 line-through block -mb-0.5 font-normal">Rp {{ number_format($hargaNormal, 0, ',', '.') }}</span>
+                                    <span class="text-sm font-black text-rose-600">Rp {{ number_format($hargaPromo, 0, ',', '.') }}</span>
+                                @else
+                                    <span class="text-xs text-slate-400 block -mb-0.5 font-normal">Harga</span>
+                                    <span class="text-sm font-black text-indigo-600">Rp {{ number_format($hargaNormal, 0, ',', '.') }}</span>
+                                @endif
                             </div>
                             <div class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all shadow-sm">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v12m6-6H6"/></svg>
@@ -182,6 +199,9 @@
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold">
                                         <button type="button" @click="editDiskon = !editDiskon" class="hover:underline flex items-center gap-1" title="Klik untuk mengubah diskon item">
                                             <svg class="w-3 h-3 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+                                            @if(!empty($item['promo_name']))
+                                                <span class="text-rose-700">{{ $item['promo_name'] }}:</span>
+                                            @endif
                                             <span>-Rp {{ number_format($item['diskon'], 0, ',', '.') }}</span>
                                             @if(($item['diskon_type'] ?? 'nominal') === 'persen' && ($item['diskon_persen'] ?? 0) > 0)
                                                 <span class="text-rose-400 font-normal">({{ $item['diskon_persen'] }}%)</span>
