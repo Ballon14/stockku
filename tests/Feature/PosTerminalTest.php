@@ -228,4 +228,22 @@ class PosTerminalTest extends TestCase
             'kembalian' => 1000,
         ]);
     }
+
+    public function test_clearing_or_zeroing_bayar_and_diskon_does_not_throw_type_error(): void
+    {
+        $user = User::create(['name' => 'Kasir', 'email' => 'kasir-empty@stockku.com', 'password' => 'password']);
+        $this->actingAs($user);
+        $product = $this->makeProduct(); // 5000
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id)
+            ->set('bayar', '')
+            ->assertOk()
+            ->set('bayar', 0)
+            ->assertOk()
+            ->set('diskon', '')
+            ->assertOk()
+            ->set('diskonPersen', '')
+            ->assertOk();
+    }
 }

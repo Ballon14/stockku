@@ -431,17 +431,21 @@
                     <input type="text" wire:model.live.debounce.300ms="catatan" placeholder="Catatan transaksi (opsional)..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500">
                 </div>
 
+                @php
+                    $bayarAmount = is_numeric($this->bayar) ? max(0, (float) $this->bayar) : 0.0;
+                @endphp
+
                 {{-- Peringatan jika Uang Kurang --}}
-                @if($this->bayar < $this->grandTotal && $this->bayar > 0)
+                @if($bayarAmount < $this->grandTotal && $bayarAmount > 0)
                 <p class="text-[11px] font-bold text-rose-600 flex items-center gap-1">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
-                    Kurang Rp {{ number_format($this->grandTotal - $this->bayar, 0, ',', '.') }}
+                    Kurang Rp {{ number_format($this->grandTotal - $bayarAmount, 0, ',', '.') }}
                 </p>
                 @endif
 
                 {{-- Tombol Submit Transaksi dengan Konfirmasi --}}
                 <div x-data="{ showConfirm: false }">
-                    <button type="button" @click="showConfirm = true" wire:loading.attr="disabled" wire:target="processPayment" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl font-bold shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]" {{ $this->bayar < $this->grandTotal ? 'disabled' : '' }}>
+                    <button type="button" @click="showConfirm = true" wire:loading.attr="disabled" wire:target="processPayment" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl font-bold shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]" {{ $bayarAmount < $this->grandTotal ? 'disabled' : '' }}>
                         <svg wire:loading.remove wire:target="processPayment" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         <svg wire:loading wire:target="processPayment" class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
                         <span wire:loading.remove wire:target="processPayment">Proses Pembayaran</span>
@@ -465,7 +469,7 @@
                                 </div>
                                 <div class="flex justify-between text-slate-500">
                                     <span>Uang Diterima:</span>
-                                    <span class="font-bold text-slate-800">Rp {{ number_format($this->bayar, 0, ',', '.') }}</span>
+                                    <span class="font-bold text-slate-800">Rp {{ number_format($bayarAmount, 0, ',', '.') }}</span>
                                 </div>
                                 <div class="flex justify-between text-emerald-600 font-bold border-t border-slate-200 pt-1">
                                     <span>Kembalian:</span>
