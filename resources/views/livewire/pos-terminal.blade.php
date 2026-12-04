@@ -90,7 +90,7 @@
                             <div class="flex items-center gap-1 shrink-0">
                                 @if($promo)
                                 <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-rose-500 text-white shadow-xs">
-                                    {{ $promo->formattedBadge() }}{{ $promo->effectiveMinQty() > 1 ? ' · Min.' . $promo->effectiveMinQty() : '' }}
+                                    {{ $promo->effectiveMinQty() > 1 ? 'Paket '.$promo->effectiveMinQty().' · ' : '' }}{{ $promo->formattedBadge() }}
                                 </span>
                                 @endif
                                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {{ $product->stok <= $product->min_stok ? 'bg-amber-100 text-amber-700' : 'bg-emerald-50 text-emerald-700 border border-emerald-100' }}">
@@ -114,8 +114,8 @@
                                     <span class="text-[11px] text-slate-400 line-through block -mb-0.5 font-normal">Rp {{ number_format($hargaNormal, 0, ',', '.') }}</span>
                                     <span class="text-sm font-black text-rose-600">Rp {{ number_format($hargaPromo, 0, ',', '.') }}</span>
                                 @elseif($promo)
-                                    <span class="text-sm font-black text-indigo-600 block -mb-0.5">Rp {{ number_format($hargaNormal, 0, ',', '.') }}</span>
-                                    <span class="text-[10px] font-bold text-rose-600">Promo Rp {{ number_format($hargaPromo, 0, ',', '.') }} (min. {{ $promo->effectiveMinQty() }})</span>
+                                    <span class="text-sm font-black text-indigo-600 block -mb-0.5">Rp {{ number_format($hargaNormal, 0, ',', '.') }} <span class="text-[10px] font-normal text-slate-400">/{{ $product->satuan }}</span></span>
+                                    <span class="text-[10px] font-bold text-rose-600">1 Pack ({{ $promo->effectiveMinQty() }}): Rp {{ number_format($promo->discountedPackPrice($hargaNormal), 0, ',', '.') }}</span>
                                 @else
                                     <span class="text-xs text-slate-400 block -mb-0.5 font-normal">Harga</span>
                                     <span class="text-sm font-black text-indigo-600">Rp {{ number_format($hargaNormal, 0, ',', '.') }}</span>
@@ -167,7 +167,11 @@
                 @forelse($cart as $key => $item)
                 @php
                     $minQtyPromo = max(1, (int) ($item['promo_min_qty'] ?? 1));
+                    $packs = intdiv((int) $item['qty'], $minQtyPromo);
+                    $loose = (int) $item['qty'] % $minQtyPromo;
+                    $nextPackQty = ($packs + 1) * $minQtyPromo;
                     $isPromoLocked = ! empty($item['promo_type']) && $item['qty'] < $minQtyPromo;
+                    $satuanLabel = $item['satuan'] ?? 'pcs';
                 @endphp
                 <div class="p-3.5 hover:bg-slate-50/50 transition-colors" wire:key="{{ $key }}"
                      x-data="{
@@ -203,21 +207,25 @@
                             <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                 <span class="text-xs text-slate-400">@ Rp {{ number_format($item['harga'], 0, ',', '.') }}</span>
                                 @if($isPromoLocked)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold" title="Diskon baru terbuka saat mencapai batas minimal pembelian">
-                                        <svg class="w-3 h-3 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                                        <span>Min. {{ $minQtyPromo }} unit (kurang {{ $minQtyPromo - $item['qty'] }} lagi)</span>
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold" title="Diskon baru terbuka saat mencapai batas 1 pack">
+                                        <svg class="w-3 h-3 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                        <span>1 Pack = {{ $minQtyPromo }} {{ $satuanLabel }} (kurang {{ $minQtyPromo - $item['qty'] }} lagi)</span>
                                     </span>
                                 @elseif($item['diskon'] > 0 && ! empty($item['promo_type']) && empty($item['promo_override']))
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold" title="Diskon otomatis dari pengaturan Diskon Produk (Min. {{ $minQtyPromo }} unit)">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold" title="Diskon otomatis per pack ({{ $minQtyPromo }} {{ $satuanLabel }}/pack)">
                                         <svg class="w-3 h-3 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-                                        @if(!empty($item['promo_name']))
+                                        @if($minQtyPromo > 1)
+                                            <span class="text-rose-700">{{ $item['promo_name'] ?: 'Diskon' }} ({{ $packs }} Pack):</span>
+                                        @elseif(!empty($item['promo_name']))
                                             <span class="text-rose-700">{{ $item['promo_name'] }}:</span>
                                         @endif
                                         <span>-Rp {{ number_format($item['diskon'], 0, ',', '.') }}</span>
-                                        @if(($item['promo_type'] ?? '') === 'percent' && ($item['promo_value'] ?? 0) > 0)
+                                        @if($minQtyPromo > 1 && $loose > 0)
+                                            <span class="text-rose-400 font-normal">(+{{ $loose }} {{ $satuanLabel }} normal)</span>
+                                        @elseif(($item['promo_type'] ?? '') === 'percent' && ($item['promo_value'] ?? 0) > 0)
                                             <span class="text-rose-400 font-normal">({{ rtrim(rtrim(number_format((float) $item['promo_value'], 2, '.', ''), '0'), '.') }}%)</span>
-                                        @elseif(($item['promo_type'] ?? '') === 'nominal' && ($item['promo_value'] ?? 0) > 0 && $item['qty'] > 1)
-                                            <span class="text-rose-400 font-normal">(Rp {{ number_format((float) $item['promo_value'], 0, ',', '.') }}/unit)</span>
+                                        @elseif(($item['promo_type'] ?? '') === 'nominal' && ($item['promo_value'] ?? 0) > 0 && $item['qty'] > 1 && $minQtyPromo === 1)
+                                            <span class="text-rose-400 font-normal">(Rp {{ number_format((float) $item['promo_value'], 0, ',', '.') }}/{{ $satuanLabel }})</span>
                                         @endif
                                     </span>
                                 @elseif($item['diskon'] > 0)
@@ -292,19 +300,29 @@
                     @endif
 
                     {{-- Stepper Kuantitas & Subtotal Item --}}
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="inline-flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
-                            <button type="button" wire:click="updateQty('{{ $key }}', {{ max(0, $item['qty'] - 1) }})" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 font-bold text-sm transition-colors" title="Kurangi jumlah">−</button>
-                            <input type="number"
-                                   wire:change="updateQty('{{ $key }}', $event.target.value)"
-                                   value="{{ $item['qty'] }}"
-                                   x-effect="$el.value = {{ (int) $item['qty'] }}"
-                                   min="1"
-                                   max="{{ $item['stok'] }}"
-                                   class="w-12 px-1 py-1 text-center text-xs font-bold text-slate-800 bg-white border-0 border-x border-slate-200 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none">
-                            <button type="button" wire:click="updateQty('{{ $key }}', {{ $item['qty'] + 1 }})" {{ $item['qty'] >= $item['stok'] ? 'disabled' : '' }} class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-sm transition-colors" title="Tambah jumlah">+</button>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <div class="inline-flex items-center border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm">
+                                <button type="button" wire:click="updateQty('{{ $key }}', {{ max(0, $item['qty'] - 1) }})" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 font-bold text-sm transition-colors" title="Kurangi jumlah">−</button>
+                                <input type="number"
+                                       wire:change="updateQty('{{ $key }}', $event.target.value)"
+                                       value="{{ $item['qty'] }}"
+                                       x-effect="$el.value = {{ (int) $item['qty'] }}"
+                                       min="1"
+                                       max="{{ $item['stok'] }}"
+                                       class="w-12 px-1 py-1 text-center text-xs font-bold text-slate-800 bg-white border-0 border-x border-slate-200 focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none">
+                                <button type="button" wire:click="updateQty('{{ $key }}', {{ $item['qty'] + 1 }})" {{ $item['qty'] >= $item['stok'] ? 'disabled' : '' }} class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed font-bold text-sm transition-colors" title="Tambah jumlah">+</button>
+                            </div>
+                            @if(!empty($item['promo_type']) && $minQtyPromo > 1 && $item['stok'] >= $nextPackQty)
+                                <button type="button"
+                                        wire:click="updateQty('{{ $key }}', {{ $nextPackQty }})"
+                                        class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition-colors"
+                                        title="Langsung sesuaikan ke kelipatan pack berikutnya ({{ $nextPackQty }} {{ $satuanLabel }})">
+                                    {{ $packs === 0 ? 'Pas 1 Pack ('.$minQtyPromo.')' : '+1 Pack ('.$nextPackQty.')' }}
+                                </button>
+                            @endif
                         </div>
-                        <div class="text-right">
+                        <div class="text-right shrink-0">
                             @if($item['diskon'] > 0)
                                 <span class="text-[11px] text-slate-400 line-through block leading-none">Rp {{ number_format($item['qty'] * $item['harga'], 0, ',', '.') }}</span>
                             @endif

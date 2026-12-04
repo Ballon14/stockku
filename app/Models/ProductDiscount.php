@@ -75,14 +75,44 @@ class ProductDiscount extends Model
         return max(1, (int) ($this->min_qty ?? 1));
     }
 
+    public function qualifiedPacks(int $qty): int
+    {
+        return intdiv(max(0, $qty), $this->effectiveMinQty());
+    }
+
+    public function looseUnits(int $qty): int
+    {
+        return max(0, $qty) % $this->effectiveMinQty();
+    }
+
     public function isQualifiedForQty(int $qty): bool
     {
-        return $qty >= $this->effectiveMinQty();
+        return $this->qualifiedPacks($qty) >= 1;
     }
 
     public function remainingQtyForDiscount(int $qty): int
     {
         return max(0, $this->effectiveMinQty() - max(0, $qty));
+    }
+
+    public function calculatePackDiscount(float $unitPrice): float
+    {
+        $packGross = max(0, $unitPrice) * $this->effectiveMinQty();
+
+        if ($this->type === 'percent') {
+            $pct = min(100, max(0, (float) $this->value));
+
+            return round($packGross * $pct / 100);
+        }
+
+        return min($packGross, max(0, (float) $this->value));
+    }
+
+    public function discountedPackPrice(float $unitPrice): float
+    {
+        $packGross = max(0, $unitPrice) * $this->effectiveMinQty();
+
+        return max(0, $packGross - $this->calculatePackDiscount($unitPrice));
     }
 
     public function calculateUnitDiscount(float $unitPrice): float
@@ -95,25 +125,20 @@ class ProductDiscount extends Model
             return round($unitPrice * $pct / 100);
         }
 
-        return min($unitPrice, max(0, (float) $this->value));
+        return min($unitPrice, max(0, (float) $this->value) / $this->effectiveMinQty());
     }
 
     public function calculateTotalDiscount(float $unitPrice, int $qty): float
     {
         $qty = max(1, $qty);
-        if (! $this->isQualifiedForQty($qty)) {
+        $packs = $this->qualifiedPacks($qty);
+        if ($packs <= 0) {
             return 0.0;
         }
 
         $gross = max(0, $unitPrice) * $qty;
 
-        if ($this->type === 'percent') {
-            $pct = min(100, max(0, (float) $this->value));
-
-            return round($gross * $pct / 100);
-        }
-
-        return min($gross, max(0, (float) $this->value) * $qty);
+        return min($gross, $packs * $this->calculatePackDiscount($unitPrice));
     }
 
     public function discountedUnitPrice(float $unitPrice): float

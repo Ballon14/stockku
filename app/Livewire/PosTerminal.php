@@ -125,13 +125,14 @@ class PosTerminal extends Component
                 $promoType = $activeDiscount->type;
                 $promoValue = (float) $activeDiscount->value;
                 $promoMinQty = $activeDiscount->effectiveMinQty();
-                $diskonType = $promoType === 'percent' ? 'persen' : 'nominal_unit';
+                $diskonType = $promoType === 'percent' ? 'persen' : 'nominal_pack';
                 $diskonPersen = $promoType === 'percent' ? $promoValue : 0;
             }
 
             $this->cart[$key] = $this->recalculateCartItem([
                 'product_id' => $product->id,
                 'name' => $product->name,
+                'satuan' => $product->satuan ?: 'pcs',
                 'harga' => $harga,
                 'qty' => 1,
                 'stok' => $product->stok,
@@ -289,17 +290,21 @@ class PosTerminal extends Component
         }
 
         if (! empty($item['promo_type']) && empty($item['promo_override'])) {
+            $packs = intdiv($qty, $minQty);
+            $packGross = $harga * $minQty;
+
             if ($item['promo_type'] === 'percent') {
                 $pct = min(100, max(0, (float) ($item['promo_value'] ?? 0)));
+                $perPackDiscount = round($packGross * $pct / 100);
                 $item['diskon_type'] = 'persen';
                 $item['diskon_persen'] = $pct;
-                $item['diskon'] = round($gross * $pct / 100);
             } else {
-                $unitVal = max(0, (float) ($item['promo_value'] ?? 0));
-                $item['diskon_type'] = 'nominal_unit';
-                $item['diskon'] = min($gross, $unitVal * $qty);
-                $item['diskon_persen'] = $gross > 0 ? round(($item['diskon'] / $gross) * 100) : 0;
+                $perPackDiscount = min($packGross, max(0, (float) ($item['promo_value'] ?? 0)));
+                $item['diskon_type'] = 'nominal_pack';
+                $item['diskon_persen'] = $gross > 0 ? round((min($gross, $packs * $perPackDiscount) / $gross) * 100) : 0;
             }
+
+            $item['diskon'] = min($gross, $packs * $perPackDiscount);
             $item['subtotal'] = max(0, $gross - $item['diskon']);
 
             return $item;
@@ -374,6 +379,7 @@ class PosTerminal extends Component
             $diskonType = match ($rawType) {
                 'percent', 'persen' => 'persen',
                 'nominal_unit' => 'nominal_unit',
+                'nominal_pack' => 'nominal_pack',
                 default => 'nominal',
             };
             $diskonPersen = min(100, max(0, (float) ($item['diskon_persen'] ?? 0)));
@@ -383,6 +389,7 @@ class PosTerminal extends Component
             $validated[$key] = $this->recalculateCartItem([
                 'product_id' => $product->id,
                 'name' => $product->name,
+                'satuan' => $product->satuan ?: 'pcs',
                 'harga' => (float) $product->harga_jual,
                 'qty' => $qty,
                 'stok' => $product->stok,

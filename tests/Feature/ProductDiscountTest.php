@@ -299,7 +299,7 @@ class ProductDiscountTest extends TestCase
             ->call('addToCart', $product->id) // qty 1 < 3
             ->assertSet("cart.{$key}.diskon", 0.0)
             ->assertSet("cart.{$key}.subtotal", 10000.0)
-            ->assertSee('Min. 3 unit (kurang 2 lagi)')
+            ->assertSee('1 Pack = 3 pcs (kurang 2 lagi)')
             // Manual discount attempt while qty < min_qty must stay blocked
             ->call('updateItemDiskon', $key, 2000, 'nominal')
             ->assertSet("cart.{$key}.diskon", 0.0)
@@ -308,7 +308,7 @@ class ProductDiscountTest extends TestCase
             ->call('updateQty', $key, 2)
             ->assertSet("cart.{$key}.diskon", 0.0)
             ->assertSet("cart.{$key}.subtotal", 20000.0)
-            ->assertSee('Min. 3 unit (kurang 1 lagi)')
+            ->assertSee('1 Pack = 3 pcs (kurang 1 lagi)')
             // Qty 3 >= 3 -> discount unlocks and applies automatically (10% of 30000 = 3000)
             ->call('updateQty', $key, 3)
             ->assertSet("cart.{$key}.diskon", 3000.0)
@@ -317,6 +317,39 @@ class ProductDiscountTest extends TestCase
             ->call('updateQty', $key, 2)
             ->assertSet("cart.{$key}.diskon", 0.0)
             ->assertSet("cart.{$key}.subtotal", 20000.0);
+    }
+
+    public function test_pos_calculates_pack_discount_by_whole_packs_with_loose_units_at_normal_price(): void
+    {
+        $admin = $this->createUserWithRole('admin');
+        $this->actingAs($admin);
+
+        // Product sold at Rp 16.000/pcs; 1 pack = 10 pcs gives Rp 10.000 discount per pack
+        $product = $this->makeProduct(16000);
+        $key = 'p_'.$product->id;
+
+        ProductDiscount::create([
+            'product_id' => $product->id,
+            'name' => 'Paket 1 Pack',
+            'type' => 'nominal',
+            'value' => 10000,
+            'min_qty' => 10,
+            'is_active' => true,
+        ]);
+
+        Livewire::test(PosTerminal::class)
+            ->call('addToCart', $product->id) // 1 pcs -> 0 pack
+            ->assertSet("cart.{$key}.diskon", 0.0)
+            ->assertSet("cart.{$key}.subtotal", 16000.0)
+            ->call('updateQty', $key, 10) // 1 pack -> 10.000 discount -> 150.000
+            ->assertSet("cart.{$key}.diskon", 10000.0)
+            ->assertSet("cart.{$key}.subtotal", 150000.0)
+            ->call('updateQty', $key, 12) // 1 pack + 2 loose pcs -> 10.000 discount -> 192.000 - 10.000 = 182.000
+            ->assertSet("cart.{$key}.diskon", 10000.0)
+            ->assertSet("cart.{$key}.subtotal", 182000.0)
+            ->call('updateQty', $key, 20) // 2 packs -> 20.000 discount -> 320.000 - 20.000 = 300.000
+            ->assertSet("cart.{$key}.diskon", 20000.0)
+            ->assertSet("cart.{$key}.subtotal", 300000.0);
     }
 
     public function test_sale_service_rejects_item_discount_below_min_qty_threshold(): void

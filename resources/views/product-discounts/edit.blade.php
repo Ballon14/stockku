@@ -27,16 +27,25 @@
         minQty: '{{ old('min_qty', $productDiscount->effectiveMinQty()) }}',
         hargaJual: {{ (float) $product->harga_jual }},
         hargaBeli: {{ (float) $product->harga_beli }},
+        get packQty() {
+            return Math.max(1, Number(this.minQty || 1));
+        },
+        get packGross() {
+            return this.hargaJual * this.packQty;
+        },
+        get packModal() {
+            return this.hargaBeli * this.packQty;
+        },
         get potongan() {
             const v = Number(this.value || 0);
             if (v <= 0) return 0;
             if (this.type === 'percent') {
-                return Math.round(this.hargaJual * Math.min(100, Math.max(0, v)) / 100);
+                return Math.round(this.packGross * Math.min(100, Math.max(0, v)) / 100);
             }
-            return Math.min(this.hargaJual, Math.max(0, v));
+            return Math.min(this.packGross, Math.max(0, v));
         },
         get hargaPromo() {
-            return Math.max(0, this.hargaJual - this.potongan);
+            return Math.max(0, this.packGross - this.potongan);
         },
         formatRp(n) {
             return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -48,19 +57,19 @@
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <div>
                 <p class="text-sm font-bold text-slate-800">{{ $product->name }}</p>
-                <p class="text-xs font-mono text-slate-400 mt-0.5">{{ $product->sku }} · {{ $product->category?->name ?? 'Umum' }}</p>
+                <p class="text-xs font-mono text-slate-400 mt-0.5">{{ $product->sku }} · {{ $product->category?->name ?? 'Umum' }} · Rp {{ number_format($product->harga_jual, 0, ',', '.') }}/{{ $product->satuan }}</p>
             </div>
             <div class="flex items-center gap-4 text-xs">
                 <div>
-                    <span class="text-slate-400 block">Harga Beli</span>
-                    <span class="font-semibold text-slate-700">Rp {{ number_format($product->harga_beli, 0, ',', '.') }}</span>
+                    <span class="text-slate-400 block" x-text="'Modal (' + packQty + ' {{ $product->satuan }})'"></span>
+                    <span class="font-semibold text-slate-700" x-text="formatRp(packModal)"></span>
                 </div>
                 <div>
-                    <span class="text-slate-400 block">Harga Normal</span>
-                    <span class="font-bold text-slate-800">Rp {{ number_format($product->harga_jual, 0, ',', '.') }}</span>
+                    <span class="text-slate-400 block" x-text="'Normal (' + packQty + ' {{ $product->satuan }})'"></span>
+                    <span class="font-bold text-slate-800" x-text="formatRp(packGross)"></span>
                 </div>
                 <div>
-                    <span class="text-emerald-600 block">Harga Promo</span>
+                    <span class="text-emerald-600 block" x-text="packQty > 1 ? 'Harga 1 Pack' : 'Harga Promo'"></span>
                     <span class="font-black text-emerald-600 text-sm" x-text="formatRp(hargaPromo)"></span>
                 </div>
             </div>
@@ -70,13 +79,33 @@
             @csrf @method('PUT')
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Promo / Label (Opsional)</label>
-                <input type="text" name="name" value="{{ old('name', $productDiscount->name) }}" placeholder="Contoh: Promo Akhir Pekan" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Promo / Paket (Opsional)</label>
+                <input type="text" name="name" value="{{ old('name', $productDiscount->name) }}" placeholder="Contoh: Paket 1 Pack" class="w-full rounded-xl border-slate-200 text-sm focus:border-indigo-500 focus:ring-indigo-200">
                 @error('name') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Diskon <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Isi 1 Pack / Paket (Min. Qty) <span class="text-rose-500">*</span></label>
+                <div class="relative">
+                    <input type="number" name="min_qty" x-model="minQty" min="1" step="1" required
+                        class="w-full pl-3.5 pr-20 py-2.5 rounded-xl border-slate-200 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-indigo-200">
+                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">{{ $product->satuan }} / pack</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                    @foreach([1 => '1 (Satuan)', 5 => '5 '.$product->satuan, 6 => '6 (½ Lusin)', 10 => '10 '.$product->satuan, 12 => '12 (1 Lusin)', 24 => '24 (1 Dus)'] as $qtyPreset => $qtyLabel)
+                        <button type="button" @click="minQty = '{{ $qtyPreset }}'"
+                            :class="Number(minQty) === {{ $qtyPreset }} ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 hover:bg-indigo-50 border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700'"
+                            class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors">
+                            {{ $qtyLabel }}
+                        </button>
+                    @endforeach
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Ketat: diskon baru aktif setiap pembelian kelipatan <strong x-text="packQty"></strong> {{ $product->satuan }}.</p>
+                @error('min_qty') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tipe Potongan per Pack <span class="text-rose-500">*</span></label>
                 <input type="hidden" name="type" :value="type">
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" @click="type = 'percent'; if (Number(value) > 100) value = 100"
@@ -87,45 +116,25 @@
                     <button type="button" @click="type = 'nominal'"
                         :class="type === 'nominal' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-500/20' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
                         class="py-2.5 px-3 rounded-xl border text-xs font-bold transition-all">
-                        Nominal (Rp / Satuan)
+                        Nominal (Rp / Pack)
                     </button>
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nilai Diskon <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nilai Diskon per 1 Pack <span class="text-rose-500">*</span></label>
                 <div class="relative">
                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400" x-text="type === 'percent' ? '%' : 'Rp'"></span>
                     <input type="number" name="value" x-model="value" step="any" min="0.01" :max="type === 'percent' ? 100 : null" required
                         class="w-full pl-10 pr-4 py-2.5 rounded-xl border-slate-200 text-base font-bold text-slate-800 focus:border-indigo-500 focus:ring-indigo-200">
                 </div>
-                <p class="text-xs text-slate-500 mt-1">Potongan: <strong class="text-rose-600" x-text="'-' + formatRp(potongan)"></strong> per {{ $product->satuan }}</p>
+                <p class="text-xs text-slate-500 mt-1">Potongan: <strong class="text-rose-600" x-text="'-' + formatRp(potongan)"></strong> per <span x-text="packQty"></span> {{ $product->satuan }}</p>
                 @error('value') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
             </div>
 
-            <div x-show="hargaPromo < hargaBeli" x-cloak class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
+            <div x-show="hargaPromo < packModal" x-cloak class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
                 <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
-                <span>Perhatian: Harga setelah diskon (<strong x-text="formatRp(hargaPromo)"></strong>) lebih rendah dari harga beli modal (Rp {{ number_format($product->harga_beli, 0, ',', '.') }}).</span>
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Minimal Pembelian (Qty) <span class="text-rose-500">*</span></label>
-                <div class="relative">
-                    <input type="number" name="min_qty" x-model="minQty" min="1" step="1" required
-                        class="w-full pl-3.5 pr-16 py-2.5 rounded-xl border-slate-200 text-sm font-bold text-slate-800 focus:border-indigo-500 focus:ring-indigo-200">
-                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">{{ $product->satuan }}</span>
-                </div>
-                <div class="flex flex-wrap gap-1.5 mt-2">
-                    @foreach([1, 2, 3, 5, 10] as $qtyPreset)
-                        <button type="button" @click="minQty = '{{ $qtyPreset }}'"
-                            :class="Number(minQty) === {{ $qtyPreset }} ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 hover:bg-indigo-50 border-slate-200 hover:border-indigo-300 text-slate-700 hover:text-indigo-700'"
-                            class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition-colors">
-                            {{ $qtyPreset === 1 ? 'Min. 1 (Langsung)' : 'Min. ' . $qtyPreset . ' ' . $product->satuan }}
-                        </button>
-                    @endforeach
-                </div>
-                <p class="text-[11px] text-slate-500 mt-1.5">Ketat: diskon hanya berlaku setelah jumlah pembelian mencapai minimal <strong x-text="minQty || 1"></strong> {{ $product->satuan }}.</p>
-                @error('min_qty') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
+                <span>Perhatian: Harga promo 1 pack (<strong x-text="formatRp(hargaPromo)"></strong>) lebih rendah dari total harga modal (<strong x-text="formatRp(packModal)"></strong>).</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

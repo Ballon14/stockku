@@ -3,12 +3,14 @@
     @forelse($discounts as $discount)
         @php
             $product = $discount->product;
-            $hargaNormal = (float) $product->harga_jual;
-            $hargaBeli = (float) $product->harga_beli;
-            $potongan = $discount->calculateUnitDiscount($hargaNormal);
-            $hargaPromo = $discount->discountedUnitPrice($hargaNormal);
+            $packQty = $discount->effectiveMinQty();
+            $hargaNormalUnit = (float) $product->harga_jual;
+            $hargaNormal = $hargaNormalUnit * $packQty;
+            $hargaBeliPack = (float) $product->harga_beli * $packQty;
+            $potongan = $discount->calculatePackDiscount($hargaNormalUnit);
+            $hargaPromo = $discount->discountedPackPrice($hargaNormalUnit);
             $statusKey = $discount->statusKey();
-            $belowCost = $hargaPromo < $hargaBeli;
+            $belowCost = $hargaPromo < $hargaBeliPack;
         @endphp
         <div class="p-4 hover:bg-slate-50/60 transition-colors space-y-3">
             <div class="flex items-start justify-between gap-3">
@@ -20,8 +22,8 @@
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
                             {{ $discount->formattedBadge() }}
                         </span>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $discount->effectiveMinQty() > 1 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
-                            Min. {{ $discount->effectiveMinQty() }} {{ $product->satuan }}
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold {{ $packQty > 1 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                            {{ $packQty > 1 ? '1 Pack = '.$packQty.' '.$product->satuan : 'Satuan (1 '.$product->satuan.')' }}
                         </span>
                     </div>
                     <p class="font-mono text-xs text-slate-400 mt-0.5">{{ $product->sku }} · {{ $product->category?->name ?? 'Umum' }}</p>
@@ -48,9 +50,9 @@
                 <div>
                     <span class="text-slate-400 line-through block">Rp {{ number_format($hargaNormal, 0, ',', '.') }}</span>
                     <span class="text-sm font-black text-emerald-600">Rp {{ number_format($hargaPromo, 0, ',', '.') }}</span>
-                    <span class="text-[11px] text-rose-500 font-medium block">Hemat Rp {{ number_format($potongan, 0, ',', '.') }}/{{ $product->satuan }}</span>
+                    <span class="text-[11px] text-rose-500 font-medium block">Hemat Rp {{ number_format($potongan, 0, ',', '.') }} / {{ $packQty > 1 ? 'pack ('.$packQty.' '.$product->satuan.')' : $product->satuan }}</span>
                     @if($belowCost)
-                        <span class="text-[10px] font-bold text-amber-600 block mt-0.5">⚠ Di bawah harga beli (Rp {{ number_format($hargaBeli, 0, ',', '.') }})</span>
+                        <span class="text-[10px] font-bold text-amber-600 block mt-0.5">⚠ Di bawah modal (Rp {{ number_format($hargaBeliPack, 0, ',', '.') }})</span>
                     @endif
                 </div>
                 <div class="text-right">
@@ -111,12 +113,14 @@
             @forelse($discounts as $i => $discount)
                 @php
                     $product = $discount->product;
-                    $hargaNormal = (float) $product->harga_jual;
-                    $hargaBeli = (float) $product->harga_beli;
-                    $potongan = $discount->calculateUnitDiscount($hargaNormal);
-                    $hargaPromo = $discount->discountedUnitPrice($hargaNormal);
+                    $packQty = $discount->effectiveMinQty();
+                    $hargaNormalUnit = (float) $product->harga_jual;
+                    $hargaNormal = $hargaNormalUnit * $packQty;
+                    $hargaBeliPack = (float) $product->harga_beli * $packQty;
+                    $potongan = $discount->calculatePackDiscount($hargaNormalUnit);
+                    $hargaPromo = $discount->discountedPackPrice($hargaNormalUnit);
                     $statusKey = $discount->statusKey();
-                    $belowCost = $hargaPromo < $hargaBeli;
+                    $belowCost = $hargaPromo < $hargaBeliPack;
                 @endphp
                 <tr class="hover:bg-slate-50/70 transition-colors">
                     <td class="py-3.5 px-4 text-slate-500">{{ $discounts->firstItem() + $i }}</td>
@@ -124,17 +128,17 @@
                         <a href="{{ route('products.show', $product) }}" class="font-semibold text-slate-800 hover:text-indigo-600 transition-colors block">
                             {{ $product->name }}
                         </a>
-                        <span class="font-mono text-xs text-slate-400">{{ $product->sku }} · {{ $product->category?->name ?? 'Umum' }}</span>
+                        <span class="font-mono text-xs text-slate-400">{{ $product->sku }} · {{ $product->category?->name ?? 'Umum' }} · Rp {{ number_format($hargaNormalUnit, 0, ',', '.') }}/{{ $product->satuan }}</span>
                     </td>
                     <td class="py-3.5 px-4">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-600 border border-rose-200">
                                 {{ $discount->formattedBadge() }}
                             </span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold {{ $discount->effectiveMinQty() > 1 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
-                                Min. {{ $discount->effectiveMinQty() }} {{ $product->satuan }}
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold {{ $packQty > 1 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                                {{ $packQty > 1 ? '1 Pack = '.$packQty.' '.$product->satuan : 'Satuan (1 '.$product->satuan.')' }}
                             </span>
-                            <span class="text-xs text-slate-500">(-Rp {{ number_format($potongan, 0, ',', '.') }}/{{ $product->satuan }})</span>
+                            <span class="text-xs text-slate-500">(-Rp {{ number_format($potongan, 0, ',', '.') }} / {{ $packQty > 1 ? 'pack' : $product->satuan }})</span>
                         </div>
                         @if($discount->name)
                             <p class="text-xs font-medium text-indigo-600 mt-1">{{ $discount->name }}</p>
@@ -147,7 +151,7 @@
                         <span class="font-bold text-emerald-600 text-base">Rp {{ number_format($hargaPromo, 0, ',', '.') }}</span>
                         @if($belowCost)
                             <span class="block text-[10px] font-bold text-amber-600 mt-0.5" title="Harga setelah diskon lebih rendah dari harga beli modal">
-                                ⚠ Modal: Rp {{ number_format($hargaBeli, 0, ',', '.') }}
+                                ⚠ Modal: Rp {{ number_format($hargaBeliPack, 0, ',', '.') }}
                             </span>
                         @endif
                     </td>
