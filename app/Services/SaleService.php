@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\SalePayment;
 use App\Models\SaleReturn;
 use Carbon\Carbon;
 use Illuminate\Database\QueryException;
@@ -17,15 +19,34 @@ class SaleService
         protected StockService $stockService
     ) {}
 
-    public function createSale(array $items, float $diskon, float $bayar, ?string $catatan = null, string $paymentMethod = 'cash'): Sale
-    {
-        if (! in_array($paymentMethod, ['cash', 'qris'], true)) {
+    public function createSale(
+        array $items,
+        float $diskon,
+        float $bayar,
+        ?string $catatan = null,
+        string $paymentMethod = 'cash',
+        ?int $customerId = null,
+        ?string $dueDate = null
+    ): Sale {
+        if (! in_array($paymentMethod, ['cash', 'qris', 'bon'], true)) {
             throw ValidationException::withMessages(['payment_method' => 'Metode pembayaran tidak valid.']);
         }
 
-        $sale = DB::transaction(function () use ($items, $diskon, $bayar, $catatan, $paymentMethod) {
+        $sale = DB::transaction(function () use ($items, $diskon, $bayar, $catatan, $paymentMethod, $customerId, $dueDate) {
             if (empty($items)) {
                 throw ValidationException::withMessages(['items' => 'Keranjang belanja kosong.']);
+            }
+
+            $customer = null;
+            if ($paymentMethod === 'bon') {
+                if (! $customerId) {
+                    throw ValidationException::withMessages(['customer_id' => 'Pelanggan wajib dipilih untuk transaksi bon.']);
+                }
+
+                $customer = Customer::lockForUpdate()->find($customerId);
+                if (! $customer || ! $customer->is_active) {
+                    throw ValidationException::withMessages(['customer_id' => 'Pelanggan tidak ditemukan atau sedang nonaktif.']);
+                }
             }
 
             $subtotal = 0;
@@ -73,12 +94,54 @@ class SaleService
             $grandTotal = $subtotal - $diskon;
             $bayar = max(0, (float) $bayar);
 
-            if ($bayar < $grandTotal) {
-                throw ValidationException::withMessages(['bayar' => 'Jumlah bayar kurang dari total belanja.']);
+            if ($paymentMethod === 'bon') {
+                $paidAmount = min($bayar, $grandTotal);
+                $kembalian = max(0, $bayar - $grandTotal);
+                $paymentStatus = $paidAmount >= $grandTotal ? 'paid' : ($paidAmount > 0 ? 'partial' : 'unpaid');
+                $newDebt = max(0, $grandTotal - $paidAmount);
+
+                if ($customer && $customer->credit_limit !== null && $newDebt > 0) {
+                    $existingDebt = (float) Sale::with('returns')
+                        ->where('customer_id', $customer->id)
+                        ->where('payment_method', 'bon')
+                        ->where('payment_status', '!=', 'paid')
+                        ->where('status', '!=', 'returned')
+                        ->lockForUpdate()
+                        ->get()
+                        ->sum(fn (Sale $s) => $s->remaining_bon);
+
+                    if (round($existingDebt + $newDebt, 2) > round((float) $customer->credit_limit, 2)) {
+                        $limitStr = 'Rp '.number_format((float) $customer->credit_limit, 0, ',', '.');
+                        $debtStr = 'Rp '.number_format($existingDebt, 0, ',', '.');
+                        throw ValidationException::withMessages([
+                            'customer_id' => "Limit bon {$customer->name} terlampaui (Limit: {$limitStr}, Hutang aktif: {$debtStr}).",
+                        ]);
+                    }
+                }
+            } else {
+                if ($bayar < $grandTotal) {
+                    throw ValidationException::withMessages(['bayar' => 'Jumlah bayar kurang dari total belanja.']);
+                }
+
+                $paidAmount = $grandTotal;
+                $kembalian = $bayar - $grandTotal;
+                $paymentStatus = 'paid';
+                $dueDate = null;
             }
 
-            $kembalian = $bayar - $grandTotal;
-            $sale = $this->createSaleRecord($subtotal, $diskon, $grandTotal, $bayar, $kembalian, $catatan, $paymentMethod);
+            $sale = $this->createSaleRecord(
+                $subtotal,
+                $diskon,
+                $grandTotal,
+                $bayar,
+                $kembalian,
+                $catatan,
+                $paymentMethod,
+                $customerId,
+                $paymentStatus,
+                $paidAmount,
+                $dueDate
+            );
 
             foreach ($preparedItems as $item) {
                 $sale->items()->create([
@@ -100,12 +163,25 @@ class SaleService
                 );
             }
 
+            if ($paymentMethod === 'bon' && $paidAmount > 0 && $customerId) {
+                SalePayment::create([
+                    'sale_id' => $sale->id,
+                    'customer_id' => $customerId,
+                    'payment_number' => SalePayment::generatePaymentNumber(),
+                    'tanggal_bayar' => now()->toDateString(),
+                    'nominal' => $paidAmount,
+                    'metode' => 'cash',
+                    'catatan' => 'DP / Uang muka transaksi di Kasir',
+                    'created_by' => Auth::id(),
+                ]);
+            }
+
             return $sale;
         });
 
         app(ActivityLogger::class)->log(
             'sale.create',
-            'Penjualan '.$sale->invoice_number.' dibuat (Total: Rp '.number_format($sale->grand_total, 0, ',', '.').')'
+            ($sale->payment_method === 'bon' ? 'Penjualan Bon ' : 'Penjualan ').$sale->invoice_number.' dibuat (Total: Rp '.number_format($sale->grand_total, 0, ',', '.').')'
         );
 
         return $sale;
@@ -188,7 +264,16 @@ class SaleService
             $saleReturn->update(['total_refund' => $totalRefund]);
 
             $isFullyReturned = $sale->items()->whereColumn('returned_qty', '<', 'qty')->doesntExist();
-            $sale->update(['status' => $isFullyReturned ? 'returned' : 'partial_return']);
+            $updateData = ['status' => $isFullyReturned ? 'returned' : 'partial_return'];
+
+            if ($sale->payment_method === 'bon') {
+                $sale->load('returns');
+                if ($isFullyReturned || ((float) $sale->paid_amount + $sale->total_returns_amount >= (float) $sale->grand_total)) {
+                    $updateData['payment_status'] = 'paid';
+                }
+            }
+
+            $sale->update($updateData);
 
             return $saleReturn;
         });
@@ -203,7 +288,7 @@ class SaleService
 
     public function getSales($startDate = null, $endDate = null, $userId = null)
     {
-        $query = Sale::with(['user', 'items.product'])->latest('id');
+        $query = Sale::with(['user', 'customer', 'items.product'])->latest('id');
 
         if ($startDate) {
             $query->where('created_at', '>=', $startDate);
@@ -225,7 +310,11 @@ class SaleService
         float $bayar,
         float $kembalian,
         ?string $catatan,
-        string $paymentMethod = 'cash'
+        string $paymentMethod = 'cash',
+        ?int $customerId = null,
+        string $paymentStatus = 'paid',
+        float $paidAmount = 0,
+        ?string $dueDate = null
     ): Sale {
         $catatan = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
 
@@ -234,12 +323,16 @@ class SaleService
                 return Sale::create([
                     'invoice_number' => Sale::generateInvoiceNumber(),
                     'user_id' => Auth::id(),
+                    'customer_id' => $customerId,
                     'subtotal' => $subtotal,
                     'diskon' => $diskon,
                     'grand_total' => $grandTotal,
                     'bayar' => $bayar,
                     'kembalian' => $kembalian,
                     'payment_method' => $paymentMethod,
+                    'payment_status' => $paymentStatus,
+                    'paid_amount' => $paidAmount,
+                    'due_date' => $dueDate ?: null,
                     'status' => 'completed',
                     'catatan' => $catatan,
                 ]);

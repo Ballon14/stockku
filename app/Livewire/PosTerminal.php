@@ -2,7 +2,10 @@
 
 namespace App\Livewire;
 
+use App\Models\Customer;
 use App\Models\Product;
+use App\Services\ActivityLogger;
+use App\Services\CustomerService;
 use App\Services\SaleService;
 use App\Support\AttendanceGate;
 use Illuminate\Validation\ValidationException;
@@ -25,6 +28,18 @@ class PosTerminal extends Component
 
     public string $paymentMethod = 'cash';
 
+    public ?int $customerId = null;
+
+    public string $dueDate = '';
+
+    public string $newCustomerName = '';
+
+    public string $newCustomerPhone = '';
+
+    public string $newCustomerAddress = '';
+
+    public bool $showNewCustomerForm = false;
+
     public string $catatan = '';
 
     public bool $showCheckout = false;
@@ -40,7 +55,7 @@ class PosTerminal extends Component
 
     public function updated($name): void
     {
-        if (in_array($name, ['cart', 'diskon', 'diskonPersen', 'bayar', 'paymentMethod', 'catatan'], true)) {
+        if (in_array($name, ['cart', 'diskon', 'diskonPersen', 'bayar', 'paymentMethod', 'customerId', 'dueDate', 'catatan'], true)) {
             $this->saveCartToSession();
         }
     }
@@ -225,14 +240,17 @@ class PosTerminal extends Component
         $this->diskonPersen = 0;
         $this->bayar = 0;
         $this->paymentMethod = 'cash';
+        $this->customerId = null;
+        $this->dueDate = '';
         $this->catatan = '';
         $this->showCheckout = false;
+        $this->showNewCustomerForm = false;
         $this->saveCartToSession();
     }
 
     public function setPaymentMethod(string $method)
     {
-        if (! in_array($method, ['cash', 'qris'], true)) {
+        if (! in_array($method, ['cash', 'qris', 'bon'], true)) {
             return;
         }
 
@@ -240,9 +258,54 @@ class PosTerminal extends Component
 
         if ($method === 'qris') {
             $this->bayar = $this->grandTotal;
+        } elseif ($method === 'bon') {
+            $this->bayar = 0;
         }
 
         $this->saveCartToSession();
+    }
+
+    public function createQuickCustomer(): void
+    {
+        if (! AttendanceGate::isAttended(auth()->user())) {
+            session()->flash('pos-error', 'Anda wajib clock-in terlebih dahulu untuk menambah pelanggan.');
+
+            return;
+        }
+
+        $validated = $this->validate([
+            'newCustomerName' => ['required', 'string', 'max:120'],
+            'newCustomerPhone' => ['nullable', 'string', 'max:30'],
+            'newCustomerAddress' => ['nullable', 'string', 'max:500'],
+        ], [
+            'newCustomerName.required' => 'Nama pelanggan baru wajib diisi.',
+        ]);
+
+        $customer = app(CustomerService::class)->store([
+            'name' => $validated['newCustomerName'],
+            'phone' => $validated['newCustomerPhone'] ?? null,
+            'address' => $validated['newCustomerAddress'] ?? null,
+            'is_active' => true,
+        ]);
+
+        app(ActivityLogger::class)->log('customer.create', 'Pelanggan bon "'.$customer->name.'" ditambahkan dari Kasir.');
+
+        $this->customerId = $customer->id;
+        $this->newCustomerName = '';
+        $this->newCustomerPhone = '';
+        $this->newCustomerAddress = '';
+        $this->showNewCustomerForm = false;
+        $this->saveCartToSession();
+    }
+
+    #[Computed]
+    public function selectedCustomer(): ?Customer
+    {
+        if (! $this->customerId) {
+            return null;
+        }
+
+        return Customer::find($this->customerId);
     }
 
     #[Computed]
@@ -350,6 +413,8 @@ class PosTerminal extends Component
             'bayar' => $this->bayar,
             'catatan' => $this->catatan,
             'paymentMethod' => $this->paymentMethod,
+            'customerId' => $this->customerId,
+            'dueDate' => $this->dueDate,
         ]);
     }
 
@@ -411,7 +476,9 @@ class PosTerminal extends Component
         $this->diskonPersen = max(0, (float) ($data['diskonPersen'] ?? 0));
         $this->bayar = max(0, (float) ($data['bayar'] ?? 0));
         $this->catatan = (string) ($data['catatan'] ?? '');
-        $this->paymentMethod = in_array($data['paymentMethod'] ?? null, ['cash', 'qris'], true) ? $data['paymentMethod'] : 'cash';
+        $this->paymentMethod = in_array($data['paymentMethod'] ?? null, ['cash', 'qris', 'bon'], true) ? $data['paymentMethod'] : 'cash';
+        $this->customerId = ! empty($data['customerId']) ? (int) $data['customerId'] : null;
+        $this->dueDate = (string) ($data['dueDate'] ?? '');
 
         if (! empty($this->cart)) {
             $this->saveCartToSession();
@@ -433,7 +500,13 @@ class PosTerminal extends Component
 
             return;
         }
-        if ((float) $this->bayar < $this->grandTotal) {
+        if ($this->paymentMethod === 'bon') {
+            if (! $this->customerId) {
+                session()->flash('pos-error', 'Pilih pelanggan terlebih dahulu untuk transaksi bon.');
+
+                return;
+            }
+        } elseif ((float) $this->bayar < $this->grandTotal) {
             session()->flash('pos-error', 'Jumlah bayar kurang dari total.');
 
             return;
@@ -450,10 +523,21 @@ class PosTerminal extends Component
 
         try {
             $saleService = app(SaleService::class);
-            $sale = $saleService->createSale($items, (float) $this->diskon, (float) $this->bayar, $this->catatan, $this->paymentMethod);
+            $sale = $saleService->createSale(
+                $items,
+                (float) $this->diskon,
+                (float) $this->bayar,
+                $this->catatan,
+                $this->paymentMethod,
+                $this->paymentMethod === 'bon' ? $this->customerId : null,
+                $this->paymentMethod === 'bon' && $this->dueDate !== '' ? $this->dueDate : null
+            );
             $this->lastSaleId = $sale->id;
             $this->clearCart();
-            session()->flash('pos-success', 'Transaksi berhasil! Invoice: '.$sale->invoice_number);
+            $msg = $sale->payment_method === 'bon'
+                ? 'Transaksi bon berhasil dicatat! Invoice: '.$sale->invoice_number
+                : 'Transaksi berhasil! Invoice: '.$sale->invoice_number;
+            session()->flash('pos-success', $msg);
         } catch (ValidationException $e) {
             $message = collect($e->errors())->flatten()->first() ?? 'Data transaksi tidak valid.';
             session()->flash('pos-error', $message);
@@ -486,10 +570,12 @@ class PosTerminal extends Component
         }
 
         $products = $query->limit(60)->get();
+        $customers = Customer::where('is_active', true)->orderBy('name')->get();
 
         return view('livewire.pos-terminal', [
             'products' => $products,
             'categories' => $categories,
+            'customers' => $customers,
         ]);
     }
 }

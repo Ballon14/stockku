@@ -383,24 +383,88 @@
                     </div>
                 </div>
 
+                @php
+                    $bayarAmount = is_numeric($this->bayar) ? max(0, (float) $this->bayar) : 0.0;
+                    $sisaBonPreview = max(0, $this->grandTotal - $bayarAmount);
+                    $canSubmit = $this->paymentMethod === 'bon'
+                        ? ! empty($this->customerId)
+                        : ($bayarAmount >= $this->grandTotal);
+                @endphp
+
                 {{-- Pilihan Metode Pembayaran --}}
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button type="button" wire:click="setPaymentMethod('cash')" class="flex items-center justify-center gap-2 py-2 rounded-xl border text-xs font-bold transition-all {{ $this->paymentMethod === 'cash' ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-500/20' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                        Tunai (Cash)
+                <div class="grid grid-cols-3 gap-1.5 pt-1">
+                    <button type="button" wire:click="setPaymentMethod('cash')" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold transition-all {{ $this->paymentMethod === 'cash' ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-500/20' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100' }}">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        Tunai
                     </button>
-                    <button type="button" wire:click="setPaymentMethod('qris')" class="flex items-center justify-center gap-2 py-2 rounded-xl border text-xs font-bold transition-all {{ $this->paymentMethod === 'qris' ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-500/20' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100' }}">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 10m-1 0a1 1 0 112 0 1 1 0 01-2 0zm12 0a1 1 0 112 0 1 1 0 01-2 0zm-12 6a1 1 0 112 0 1 1 0 01-2 0zm12 0a1 1 0 112 0 1 1 0 01-2 0z"/></svg>
-                        QRIS Digital
+                    <button type="button" wire:click="setPaymentMethod('qris')" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold transition-all {{ $this->paymentMethod === 'qris' ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-500/20' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100' }}">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 10m-1 0a1 1 0 112 0 1 1 0 01-2 0zm12 0a1 1 0 112 0 1 1 0 01-2 0zm-12 6a1 1 0 112 0 1 1 0 01-2 0zm12 0a1 1 0 112 0 1 1 0 01-2 0z"/></svg>
+                        QRIS
+                    </button>
+                    <button type="button" wire:click="setPaymentMethod('bon')" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold transition-all {{ $this->paymentMethod === 'bon' ? 'bg-amber-500 border-amber-500 text-white shadow-md shadow-amber-500/20' : 'bg-white border-slate-200 text-slate-700 hover:bg-amber-50 hover:border-amber-200' }}">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Bon / Kasbon
                     </button>
                 </div>
 
-                {{-- Input Uang Diterima & Kembalian --}}
+                {{-- Panel Pelanggan Bon & Jatuh Tempo --}}
+                @if($this->paymentMethod === 'bon')
+                <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-amber-900">Pelanggan Bon <span class="text-rose-500">*</span></span>
+                        <button type="button" wire:click="$toggle('showNewCustomerForm')" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800">
+                            {{ $this->showNewCustomerForm ? 'Tutup Form' : '+ Pelanggan Baru' }}
+                        </button>
+                    </div>
+
+                    @if($this->showNewCustomerForm)
+                    <div class="p-2.5 rounded-xl bg-white border border-amber-200 space-y-2">
+                        <input type="text" wire:model="newCustomerName" placeholder="Nama pelanggan *" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500">
+                        @error('newCustomerName') <p class="text-[11px] text-rose-600">{{ $message }}</p> @enderror
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <input type="text" wire:model="newCustomerPhone" placeholder="No. HP / WA" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500">
+                            <input type="text" wire:model="newCustomerAddress" placeholder="Alamat (opsional)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500">
+                        </div>
+                        <button type="button" wire:click="createQuickCustomer" class="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
+                            Simpan Pelanggan & Pilih
+                        </button>
+                    </div>
+                    @endif
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select wire:model.live="customerId" class="w-full rounded-lg border-slate-200 bg-white text-xs font-semibold text-slate-800 focus:border-amber-500 focus:ring-amber-200">
+                            <option value="">-- Pilih Pelanggan --</option>
+                            @foreach($customers as $cust)
+                                <option value="{{ $cust->id }}">{{ $cust->name }}{{ $cust->phone ? ' ('.$cust->phone.')' : '' }}</option>
+                            @endforeach
+                        </select>
+                        <input type="date" wire:model.live="dueDate" title="Tanggal jatuh tempo (opsional)" class="w-full rounded-lg border-slate-200 bg-white text-xs text-slate-700 focus:border-amber-500 focus:ring-amber-200">
+                    </div>
+
+                    @if($this->selectedCustomer)
+                        @php $custDebt = $this->selectedCustomer->activeDebt(); @endphp
+                        <div class="flex items-center justify-between text-[11px] text-amber-900 pt-0.5">
+                            <span>Hutang Aktif: <strong>Rp {{ number_format($custDebt, 0, ',', '.') }}</strong></span>
+                            <span>
+                                @if($this->selectedCustomer->credit_limit !== null)
+                                    Limit: <strong>Rp {{ number_format((float) $this->selectedCustomer->credit_limit, 0, ',', '.') }}</strong>
+                                @else
+                                    Limit: <strong>Tanpa Batas</strong>
+                                @endif
+                            </span>
+                        </div>
+                    @endif
+                </div>
+                @endif
+
+                {{-- Input Uang Diterima / DP & Kembalian / Sisa Bon --}}
                 <div class="space-y-1.5 pt-1">
                     <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
-                        <span>Uang Diterima</span>
+                        <span>{{ $this->paymentMethod === 'bon' ? 'DP / Uang Muka (Opsional)' : 'Uang Diterima' }}</span>
                         @if($this->paymentMethod === 'cash' && $this->kembalian > 0)
                         <span class="text-emerald-600 font-bold">Kembalian: Rp {{ number_format($this->kembalian, 0, ',', '.') }}</span>
+                        @elseif($this->paymentMethod === 'bon')
+                        <span class="text-rose-600 font-bold">Sisa Bon: Rp {{ number_format($sisaBonPreview, 0, ',', '.') }}</span>
                         @endif
                     </div>
                     
@@ -409,6 +473,8 @@
                         <input type="number" wire:model.live="bayar" min="0" placeholder="0" class="w-full pl-11 pr-3 py-2 text-base font-black text-slate-900 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 {{ $this->paymentMethod === 'qris' ? 'bg-slate-50 text-indigo-700 cursor-not-allowed' : '' }}" {{ $this->paymentMethod === 'qris' ? 'readonly' : '' }}>
                         @if($this->paymentMethod === 'qris')
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">NOMINAL PAS (QRIS)</span>
+                        @elseif($this->paymentMethod === 'bon')
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">BON PELANGGAN</span>
                         @endif
                     </div>
 
@@ -431,12 +497,8 @@
                     <input type="text" wire:model.live.debounce.300ms="catatan" placeholder="Catatan transaksi (opsional)..." class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:ring-1 focus:ring-indigo-500">
                 </div>
 
-                @php
-                    $bayarAmount = is_numeric($this->bayar) ? max(0, (float) $this->bayar) : 0.0;
-                @endphp
-
-                {{-- Peringatan jika Uang Kurang --}}
-                @if($bayarAmount < $this->grandTotal && $bayarAmount > 0)
+                {{-- Peringatan jika Uang Kurang (Cash) --}}
+                @if($this->paymentMethod !== 'bon' && $bayarAmount < $this->grandTotal && $bayarAmount > 0)
                 <p class="text-[11px] font-bold text-rose-600 flex items-center gap-1">
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
                     Kurang Rp {{ number_format($this->grandTotal - $bayarAmount, 0, ',', '.') }}
@@ -445,10 +507,10 @@
 
                 {{-- Tombol Submit Transaksi dengan Konfirmasi --}}
                 <div x-data="{ showConfirm: false }">
-                    <button type="button" @click="showConfirm = true" wire:loading.attr="disabled" wire:target="processPayment" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl font-bold shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]" {{ $bayarAmount < $this->grandTotal ? 'disabled' : '' }}>
+                    <button type="button" @click="showConfirm = true" wire:loading.attr="disabled" wire:target="processPayment" class="w-full py-3 {{ $this->paymentMethod === 'bon' ? 'bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-amber-500/30' : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-emerald-600/30' }} text-white rounded-xl font-bold shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]" {{ ! $canSubmit ? 'disabled' : '' }}>
                         <svg wire:loading.remove wire:target="processPayment" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                         <svg wire:loading wire:target="processPayment" class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>
-                        <span wire:loading.remove wire:target="processPayment">Proses Pembayaran</span>
+                        <span wire:loading.remove wire:target="processPayment">{{ $this->paymentMethod === 'bon' ? 'Simpan Transaksi Bon' : 'Proses Pembayaran' }}</span>
                         <span wire:loading wire:target="processPayment">Memproses...</span>
                     </button>
 
@@ -456,32 +518,45 @@
                     <div x-show="showConfirm" x-cloak x-transition.opacity class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4" @keydown.escape.window="showConfirm = false">
                         <div @click="showConfirm = false" class="absolute inset-0"></div>
                         <div x-show="showConfirm" x-transition.scale.origin.center class="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center border border-slate-100">
-                            <div class="mx-auto w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
+                            <div class="mx-auto w-14 h-14 rounded-2xl {{ $this->paymentMethod === 'bon' ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600' }} flex items-center justify-center mb-4">
                                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                             </div>
-                            <h3 class="text-lg font-bold text-slate-800 mb-1">Konfirmasi Pembayaran</h3>
-                            <p class="text-xs text-slate-500 mb-4">Pastikan uang yang diterima dari pelanggan sudah dihitung dengan benar.</p>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">{{ $this->paymentMethod === 'bon' ? 'Konfirmasi Transaksi Bon' : 'Konfirmasi Pembayaran' }}</h3>
+                            <p class="text-xs text-slate-500 mb-4">{{ $this->paymentMethod === 'bon' ? 'Pastikan data pelanggan dan nominal DP sudah sesuai.' : 'Pastikan uang yang diterima dari pelanggan sudah dihitung dengan benar.' }}</p>
 
                             <div class="bg-slate-50 rounded-2xl p-3 mb-5 space-y-1.5 text-xs">
+                                @if($this->paymentMethod === 'bon' && $this->selectedCustomer)
+                                <div class="flex justify-between text-slate-500">
+                                    <span>Pelanggan:</span>
+                                    <span class="font-bold text-slate-800">{{ $this->selectedCustomer->name }}</span>
+                                </div>
+                                @endif
                                 <div class="flex justify-between text-slate-500">
                                     <span>Total Tagihan:</span>
                                     <span class="font-bold text-slate-800">Rp {{ number_format($this->grandTotal, 0, ',', '.') }}</span>
                                 </div>
                                 <div class="flex justify-between text-slate-500">
-                                    <span>Uang Diterima:</span>
+                                    <span>{{ $this->paymentMethod === 'bon' ? 'DP / Uang Muka:' : 'Uang Diterima:' }}</span>
                                     <span class="font-bold text-slate-800">Rp {{ number_format($bayarAmount, 0, ',', '.') }}</span>
                                 </div>
+                                @if($this->paymentMethod === 'bon')
+                                <div class="flex justify-between text-rose-600 font-bold border-t border-slate-200 pt-1">
+                                    <span>Sisa Bon:</span>
+                                    <span>Rp {{ number_format($sisaBonPreview, 0, ',', '.') }}</span>
+                                </div>
+                                @else
                                 <div class="flex justify-between text-emerald-600 font-bold border-t border-slate-200 pt-1">
                                     <span>Kembalian:</span>
                                     <span>Rp {{ number_format($this->kembalian, 0, ',', '.') }}</span>
                                 </div>
+                                @endif
                             </div>
 
                             <div class="flex gap-2.5">
                                 <button type="button" @click="showConfirm = false" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
                                     Batal
                                 </button>
-                                <button type="button" wire:click="processPayment" @click="showConfirm = false" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/30 transition-all">
+                                <button type="button" wire:click="processPayment" @click="showConfirm = false" class="flex-1 py-2.5 rounded-xl {{ $this->paymentMethod === 'bon' ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/30' : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/30' }} text-white text-xs font-bold shadow-md transition-all">
                                     Ya, Selesaikan
                                 </button>
                             </div>

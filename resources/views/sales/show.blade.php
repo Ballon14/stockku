@@ -72,6 +72,15 @@
 
                     @if($sale->payment_method === 'qris')
                         <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-400/20 text-indigo-100 border border-indigo-400/30 backdrop-blur-sm shadow-sm">QRIS</span>
+                    @elseif($sale->payment_method === 'bon')
+                        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-100 border border-amber-400/30 backdrop-blur-sm shadow-sm">Bon Pelanggan</span>
+                        @if($sale->payment_status === 'paid')
+                            <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-400/30 backdrop-blur-sm shadow-sm">Lunas</span>
+                        @elseif($sale->payment_status === 'partial')
+                            <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-100 border border-amber-400/30 backdrop-blur-sm shadow-sm">Cicilan</span>
+                        @else
+                            <span class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-400/20 text-rose-100 border border-rose-400/30 backdrop-blur-sm shadow-sm">Belum Bayar</span>
+                        @endif
                     @else
                         <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white/15 text-white/90 border border-white/25 backdrop-blur-sm shadow-sm">Tunai</span>
                     @endif
@@ -238,14 +247,56 @@
         {{-- Payment summary section --}}
         <div class="px-6 py-6 bg-slate-50/80 border-t border-slate-100">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-                <div class="space-y-1 text-xs text-slate-500">
+                <div class="space-y-1.5 text-xs text-slate-500">
                     <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span class="font-medium text-slate-700">Status Pembayaran: <strong class="text-emerald-600">Lunas</strong></span>
+                        @if($sale->payment_method === 'bon')
+                            @if($sale->payment_status === 'paid')
+                                <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span class="font-medium text-slate-700">Status Pembayaran: <strong class="text-emerald-600">Lunas</strong></span>
+                            @elseif($sale->payment_status === 'partial')
+                                <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span class="font-medium text-slate-700">Status Pembayaran: <strong class="text-amber-600">Cicilan</strong></span>
+                            @else
+                                <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                <span class="font-medium text-slate-700">Status Pembayaran: <strong class="text-rose-600">Belum Bayar</strong></span>
+                            @endif
+                        @else
+                            <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="font-medium text-slate-700">Status Pembayaran: <strong class="text-emerald-600">Lunas</strong></span>
+                        @endif
                     </div>
-                    <p class="text-slate-400 pl-6">Metode: {{ $sale->payment_method === 'qris' ? 'QRIS Digital' : 'Uang Tunai (Cash)' }}</p>
+                    <p class="text-slate-400 pl-6">
+                        Metode:
+                        @if($sale->payment_method === 'qris')
+                            QRIS Digital
+                        @elseif($sale->payment_method === 'bon')
+                            Bon / Kasbon Pelanggan
+                        @else
+                            Uang Tunai (Cash)
+                        @endif
+                    </p>
+                    @if($sale->payment_method === 'bon')
+                        @if($sale->customer)
+                            <p class="text-slate-600 pl-6">Pelanggan: <strong class="text-slate-800">{{ $sale->customer->name }}</strong></p>
+                        @endif
+                        @if($sale->due_date)
+                            <p class="text-slate-500 pl-6">Jatuh Tempo: <span class="{{ $sale->is_overdue ? 'text-rose-600 font-semibold' : 'text-slate-700 font-medium' }}">{{ $sale->due_date->format('d M Y') }}</span></p>
+                        @endif
+                        <div class="pl-6 pt-1">
+                            <a href="{{ route('bons.show', $sale) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+                                <span>Lihat Detail &amp; Cicilan Bon</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </a>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="w-full sm:w-96 space-y-2.5 text-sm bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -263,14 +314,29 @@
                         <span>Grand Total</span>
                         <span class="text-indigo-700 text-lg font-extrabold">Rp {{ number_format($sale->grand_total, 0, ',', '.') }}</span>
                     </div>
-                    <div class="flex justify-between items-center text-slate-600 pt-1">
-                        <span>Bayar ({{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }})</span>
-                        <span class="font-medium text-slate-800">Rp {{ number_format($sale->bayar, 0, ',', '.') }}</span>
-                    </div>
-                    <div class="flex justify-between items-center text-emerald-600 font-semibold pt-1 border-t border-slate-100">
-                        <span>Kembalian</span>
-                        <span class="text-base font-bold">Rp {{ number_format($sale->kembalian, 0, ',', '.') }}</span>
-                    </div>
+                    @if($sale->payment_method === 'bon')
+                        <div class="flex justify-between items-center text-slate-600 pt-1">
+                            <span>DP Awal</span>
+                            <span class="font-medium text-slate-800">Rp {{ number_format($sale->bayar, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-emerald-700 pt-1">
+                            <span>Total Terbayar</span>
+                            <span class="font-semibold">Rp {{ number_format($sale->paid_amount, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between items-center {{ $sale->remaining_bon > 0 ? 'text-rose-600' : 'text-emerald-600' }} font-semibold pt-1 border-t border-slate-100">
+                            <span>Sisa Bon</span>
+                            <span class="text-base font-bold">Rp {{ number_format($sale->remaining_bon, 0, ',', '.') }}</span>
+                        </div>
+                    @else
+                        <div class="flex justify-between items-center text-slate-600 pt-1">
+                            <span>Bayar ({{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }})</span>
+                            <span class="font-medium text-slate-800">Rp {{ number_format($sale->bayar, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-emerald-600 font-semibold pt-1 border-t border-slate-100">
+                            <span>Kembalian</span>
+                            <span class="text-base font-bold">Rp {{ number_format($sale->kembalian, 0, ',', '.') }}</span>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

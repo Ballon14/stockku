@@ -64,6 +64,9 @@
         <tr><td style="width: 45px;">No</td><td>: {{ $sale->invoice_number }}</td></tr>
         <tr><td>Tgl</td><td>: {{ $sale->created_at->format('d/m/Y H:i') }}</td></tr>
         <tr><td>Kasir</td><td>: {{ $sale->user->name }}</td></tr>
+        @if($sale->payment_method === 'bon' && $sale->customer_id)
+        <tr><td>Plg</td><td>: {{ $sale->customer->name }}</td></tr>
+        @endif
     </table>
     
     <div class="line"></div>
@@ -93,9 +96,18 @@
         <tr><td>Diskon</td><td class="right">- Rp {{ number_format($sale->diskon, 0, ',', '.') }}</td></tr>
         @endif
         <tr class="bold"><td>TOTAL</td><td class="right">Rp {{ number_format($sale->grand_total, 0, ',', '.') }}</td></tr>
+        @if($sale->payment_method === 'bon')
+        <tr><td>Terbayar / DP</td><td class="right">Rp {{ number_format($sale->paid_amount, 0, ',', '.') }}</td></tr>
+        <tr class="bold"><td>SISA BON</td><td class="right">Rp {{ number_format($sale->remaining_bon, 0, ',', '.') }}</td></tr>
+        <tr><td>Status</td><td class="right">{{ $sale->payment_status === 'paid' ? 'LUNAS' : 'BELUM LUNAS (BON)' }}</td></tr>
+        @if($sale->due_date)
+        <tr><td>Jatuh Tempo</td><td class="right">{{ $sale->due_date->format('d/m/Y') }}</td></tr>
+        @endif
+        @else
         <tr><td>Bayar</td><td class="right">Rp {{ number_format($sale->bayar, 0, ',', '.') }}</td></tr>
         <tr class="bold"><td>Kembalian</td><td class="right">Rp {{ number_format($sale->kembalian, 0, ',', '.') }}</td></tr>
         <tr><td>Metode</td><td class="right">{{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</td></tr>
+        @endif
     </table>
     
     @if(($storeSettings['show_notes'] ?? true) && $sale->catatan)

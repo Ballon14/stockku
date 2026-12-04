@@ -37,7 +37,7 @@ class SaleController extends Controller
             abort(403);
         }
 
-        $sale->load(['items.product', 'user', 'returns.items.product', 'returns.processedBy']);
+        $sale->load(['items.product', 'user', 'customer', 'payments.createdBy', 'returns.items.product', 'returns.processedBy']);
 
         return view('sales.show', compact('sale'));
     }
@@ -49,7 +49,7 @@ class SaleController extends Controller
             abort(403);
         }
 
-        $sale->load(['items.product', 'user']);
+        $sale->load(['items.product', 'user', 'customer']);
 
         $storeSettings = [
             'name' => Setting::get('store_name', 'TOKO MAKMUR'),

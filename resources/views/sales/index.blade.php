@@ -65,8 +65,14 @@
                 <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">{{ $sale->status === 'completed' ? 'Selesai' : 'Diretur' }}</span>
             </div>
             <div class="flex items-center justify-between mb-2">
-                <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->payment_method === 'qris' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600' }}">{{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</span>
-                <span class="text-xs text-slate-400">Rp {{ number_format($sale->bayar, 0, ',', '.') }}</span>
+                @if($sale->payment_method === 'bon')
+                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                        Bon{{ $sale->customer_id ? ' · '.$sale->customer->name : '' }} ({{ $sale->payment_status === 'paid' ? 'Lunas' : 'Sisa Rp '.number_format($sale->remaining_bon, 0, ',', '.') }})
+                    </span>
+                @else
+                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->payment_method === 'qris' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600' }}">{{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</span>
+                @endif
+                <span class="text-xs text-slate-400">Rp {{ number_format($sale->payment_method === 'bon' ? $sale->paid_amount : $sale->bayar, 0, ',', '.') }}</span>
             </div>
             @if($sale->catatan)
             <p class="text-xs text-slate-500 italic mb-2 line-clamp-1"><span class="font-medium text-slate-600 not-italic">Catatan:</span> {{ $sale->catatan }}</p>
@@ -111,7 +117,15 @@
                     <td class="py-3 px-4 text-slate-600">{{ $sale->created_at->format('d/m/Y H:i') }}</td>
                     <td class="py-3 px-4 text-slate-600">{{ $sale->user->name }}</td>
                     <td class="py-3 px-4 text-right font-semibold text-slate-700">Rp {{ number_format($sale->grand_total, 0, ',', '.') }}</td>
-                    <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->payment_method === 'qris' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600' }}">{{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</span></td>
+                    <td class="py-3 px-4 text-center">
+                        @if($sale->payment_method === 'bon')
+                            <a href="{{ route('bons.show', $sale) }}" class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->payment_status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800 hover:bg-amber-200' }}" title="Lihat detail bon">
+                                Bon · {{ $sale->payment_status === 'paid' ? 'Lunas' : 'Belum Lunas' }}
+                            </a>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->payment_method === 'qris' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600' }}">{{ $sale->payment_method === 'qris' ? 'QRIS' : 'Tunai' }}</span>
+                        @endif
+                    </td>
                     <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $sale->status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' }}">{{ $sale->status === 'completed' ? 'Selesai' : 'Diretur' }}</span></td>
                     <td class="py-3 px-4 text-center">
                         <div class="flex items-center justify-center gap-1">

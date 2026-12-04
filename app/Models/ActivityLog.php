@@ -64,9 +64,14 @@ class ActivityLog extends Model
             'employee.delete' => 'Hapus Karyawan',
             'employee.toggle_active' => 'Status Karyawan',
 
-            // Transaksi Penjualan
+            // Transaksi Penjualan & Bon
             'sale.create' => 'Penjualan',
             'sale.return' => 'Retur Penjualan',
+            'bon.payment' => 'Bayar Bon',
+            'customer.create' => 'Tambah Pelanggan',
+            'customer.update' => 'Ubah Pelanggan',
+            'customer.toggle_active' => 'Status Pelanggan',
+            'customer.delete' => 'Hapus Pelanggan',
 
             // Transaksi Pembelian & Hutang
             'purchase.create' => 'Pembelian',
